@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -120,7 +121,7 @@ public class DashboardController {
                                @RequestParam String computerNumber,
                                @RequestParam String problemDescription,
                                @RequestParam(required = false) String notes,
-                               @RequestParam(required = false) MultipartFile attachment,
+                               @RequestParam(value = "attachments", required = false) MultipartFile[] attachments,
                                Authentication auth,
                                RedirectAttributes redirectAttributes) throws IOException {
 
@@ -141,13 +142,36 @@ public class DashboardController {
         report.setNotes(notes != null && !notes.isBlank() ? notes.trim() : null);
         report.setStatus("Pending");
 
-        if (attachment != null && !attachment.isEmpty()) {
+        List<String> savedPaths = new ArrayList<>();
+        List<String> savedTypes = new ArrayList<>();
+
+        if (attachments != null && attachments.length > 0) {
             Path uploadDir = Paths.get("uploads");
             Files.createDirectories(uploadDir);
-            String filename = UUID.randomUUID() + "_" + attachment.getOriginalFilename();
-            Files.copy(attachment.getInputStream(), uploadDir.resolve(filename), StandardCopyOption.REPLACE_EXISTING);
-            report.setAttachmentPath("/uploads/" + filename);
-            report.setAttachmentType(attachment.getContentType());
+
+            for (MultipartFile file : attachments) {
+                if (file == null || file.isEmpty()) {
+                    continue;
+                }
+                String contentType = file.getContentType();
+                if (contentType == null || (!contentType.startsWith("image/") && !contentType.startsWith("video/"))) {
+                    continue;
+                }
+
+                String originalName = file.getOriginalFilename() != null
+                        ? file.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : "evidence";
+                String filename = UUID.randomUUID() + "_" + originalName;
+                Files.copy(file.getInputStream(), uploadDir.resolve(filename), StandardCopyOption.REPLACE_EXISTING);
+
+                savedPaths.add("\"/uploads/" + filename + "\"");
+                savedTypes.add("\"" + contentType + "\"");
+            }
+        }
+
+        if (!savedPaths.isEmpty()) {
+            report.setAttachmentPath("[" + String.join(",", savedPaths) + "]");
+            report.setAttachmentType("[" + String.join(",", savedTypes) + "]");
         }
 
         reportRepo.save(report);
