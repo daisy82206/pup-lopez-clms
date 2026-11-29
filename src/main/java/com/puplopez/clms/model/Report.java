@@ -1,6 +1,9 @@
 package com.puplopez.clms.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "reports")
@@ -31,7 +35,10 @@ public class Report {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
+    @Column(columnDefinition = "TEXT")
     private String attachmentPath;
+
+    @Column(columnDefinition = "TEXT")
     private String attachmentType;
 
     @Column(updatable = false)
@@ -39,6 +46,29 @@ public class Report {
 
     @Column(length = 30)
     private String status = "Pending";
+
+    @Transient
+    public List<String> getAttachmentList() {
+        if (attachmentPath == null || attachmentPath.isBlank()) {
+            return Collections.emptyList();
+        }
+        String trimmed = attachmentPath.trim();
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            String inner = trimmed.substring(1, trimmed.length() - 1).trim();
+            if (inner.isEmpty()) {
+                return Collections.emptyList();
+            }
+            List<String> list = new ArrayList<>();
+            for (String item : inner.split(",")) {
+                String clean = item.trim().replaceAll("^\"|\"$", "").replace("\\/", "/");
+                if (!clean.isEmpty()) {
+                    list.add(clean);
+                }
+            }
+            return list;
+        }
+        return Collections.singletonList(trimmed);
+    }
 
     public Integer getReportId() { return reportId; }
     public void setReportId(Integer reportId) { this.reportId = reportId; }

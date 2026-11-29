@@ -1,304 +1,428 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PUP Lopez CLMS - Dashboard</title>
-   <link rel="stylesheet" th:href="@{/css/style.css(v=4)}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUP Lopez CLMS — Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --pup-maroon: #800000;
+      --pup-maroon-dark: #5a0000;
+      --pup-gold: #ffd700;
+      --bg-light: #f4f6f9;
+    }
+    body {
+      background-color: var(--bg-light);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding-bottom: 70px;
+    }
+    .navbar-pup {
+      background: linear-gradient(135deg, var(--pup-maroon), var(--pup-maroon-dark));
+      color: #fff;
+    }
+    .text-pup-maroon {
+      color: var(--pup-maroon);
+    }
+    .btn-pup {
+      background-color: var(--pup-maroon);
+      color: #fff;
+      border: none;
+    }
+    .btn-pup:hover {
+      background-color: var(--pup-maroon-dark);
+      color: #fff;
+    }
+    .stat-card {
+      border-left: 4px solid var(--pup-maroon);
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    .stat-working {
+      border-left-color: #198754;
+    }
+    .stat-maintenance {
+      border-left-color: #ffc107;
+    }
+    .stat-pending {
+      border-left-color: #dc3545;
+    }
+    .section-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    .evidence-video-thumb {
+      width: 140px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #dee2e6;
+    }
+    .evidence-img-thumb {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #dee2e6;
+    }
+    .preview-card {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8f9fa;
+    }
+    .preview-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .preview-remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid #dee2e6;
+      z-index: 1030;
+    }
+    .bottom-nav a {
+      color: #555;
+      text-decoration: none;
+      font-size: 0.78rem;
+      padding: 8px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .bottom-nav a.active,
+    .bottom-nav a:hover {
+      color: var(--pup-maroon);
+      font-weight: 600;
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+      .bottom-nav { display: none; }
+    }
+  </style>
 </head>
-<body class="dashboard-page">
-    <header class="topbar">
-        <div>
-            <h1>PUP Lopez CLMS</h1>
-            <p class="topbar-sub">
-                <strong th:text="${username}">user</strong>
-                •
-                <span sec:authorize="hasRole('ICT_COORDINATOR')">ICT Coordinator</span>
-                <span sec:authorize="hasRole('PROFESSOR')">Professor</span>
-            </p>
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-pup shadow-sm sticky-top">
+    <div class="container-fluid px-3 px-md-4">
+      <span class="navbar-brand fw-bold text-white mb-0">
+        <i class="bi bi-pc-display-horizontal me-2 text-warning"></i>PUP Lopez CLMS
+      </span>
+      <div class="d-flex align-items-center gap-3">
+        <span class="small text-white-50 d-none d-sm-inline">
+          <i class="bi bi-person-circle me-1"></i>
+          <span th:text="${session.fullName ?: 'User'}">User</span>
+          (<span th:text="${session.role ?: 'PROFESSOR'}">Role</span>)
+        </span>
+        <a th:href="@{/logout}" class="btn btn-sm btn-outline-light">
+          <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+
+    <!-- Flash Alerts -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4" id="overviewSection">
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 bg-white">
+          <div class="text-muted small">Total PCs</div>
+          <div class="fs-4 fw-bold text-dark" th:text="${computers != null ? #lists.size(computers) : 0}">0</div>
         </div>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="btn-logout">Logout</button>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card stat-working p-3 bg-white">
+          <div class="text-muted small">Working</div>
+          <div class="fs-4 fw-bold text-success" th:text="${workingCount ?: 0}">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card stat-maintenance p-3 bg-white">
+          <div class="text-muted small">For Maintenance</div>
+          <div class="fs-4 fw-bold text-warning" th:text="${maintenanceCount ?: 0}">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card stat-pending p-3 bg-white">
+          <div class="text-muted small">Pending Reports</div>
+          <div class="fs-4 fw-bold text-danger" th:text="${pendingCount ?: 0}">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Report Incident Form Card -->
+    <div class="card section-card mb-4" id="reportSection">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="mb-0 fw-bold text-pup-maroon">
+          <i class="bi bi-exclamation-octagon-fill me-2"></i>Report Computer Incident
+        </h5>
+      </div>
+      <div class="card-body">
+        <form th:action="@{/reports/submit}" method="post" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="computerId" class="form-label fw-semibold">Select Computer Unit</label>
+              <select id="computerId" name="computerId" class="form-select" required>
+                <option value="" disabled selected>-- Choose Laboratory & PC --</option>
+                <option
+                  th:each="pc : ${computers}"
+                  th:value="${pc.computerId}"
+                  th:text="${(pc.laboratory != null ? pc.laboratory.labName : 'Lab') + ' - ' + pc.computerNumber + ' (' + pc.status + ')'}">
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="notes" class="form-label fw-semibold">Additional Notes <span class="text-muted fw-normal">(Optional)</span></label>
+              <input type="text" id="notes" name="notes" class="form-control" placeholder="e.g., Happens during boot, loose HDMI cable..." />
+            </div>
+
+            <div class="col-12">
+              <label for="problemDescription" class="form-label fw-semibold">Problem Description</label>
+              <textarea
+                id="problemDescription"
+                name="problemDescription"
+                rows="3"
+                class="form-control"
+                placeholder="Describe the hardware or software issue encountered..."
+                required></textarea>
+            </div>
+
+            <!-- Multiple Picture / Video Evidence Picker -->
+            <div class="col-12">
+              <label for="attachmentsInput" class="form-label fw-semibold">
+                Picture / Video Evidence <span class="text-muted fw-normal">(Optional — add 1 or more files)</span>
+              </label>
+
+              <div class="d-flex gap-2 align-items-center">
+                <input
+                  type="file"
+                  id="attachmentsInput"
+                  name="attachments"
+                  class="form-control"
+                  accept="image/*,video/*"
+                  multiple
+                />
+                <button type="button" id="addMoreEvidenceBtn" class="btn btn-outline-primary text-nowrap">
+                  + Add More
+                </button>
+              </div>
+              <small class="text-muted">You can select multiple pictures/videos at once or click "+ Add More" to append extra files.</small>
+
+              <!-- Live Thumbnail Preview Grid -->
+              <div id="evidencePreviewGrid" class="d-flex flex-wrap gap-2 mt-2"></div>
+            </div>
+
+            <div class="col-12 text-end">
+              <button type="submit" class="btn btn-pup px-4 py-2 fw-semibold">
+                <i class="bi bi-send-fill me-1"></i>Submit Incident Report
+              </button>
+            </div>
+          </div>
         </form>
-    </header>
+      </div>
+    </div>
 
-    <main class="container">
-        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <!-- Submitted Reports Table -->
+    <div class="card section-card mb-4" id="reportsListSection">
+      <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold text-pup-maroon">
+          <i class="bi bi-journal-text me-2"></i>Submitted Incident Reports
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Lab / PC</th>
+                <th>Reported By</th>
+                <th>Issue & Notes</th>
+                <th>Evidence</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="report : ${reports}">
+                <td class="fw-semibold" th:text="'#' + ${report.reportId}">#1</td>
+                <td>
+                  <div class="fw-semibold" th:text="${report.computer != null ? report.computer.computerNumber : 'N/A'}">PC-01</div>
+                  <small class="text-muted" th:text="${report.computer != null && report.computer.laboratory != null ? report.computer.laboratory.labName : ''}"></small>
+                </td>
+                <td th:text="${report.reportedBy}">Professor</td>
+                <td>
+                  <div th:text="${report.problemDescription}">Issue details</div>
+                  <small class="text-muted" th:if="${report.notes != null and !#strings.isEmpty(report.notes)}" th:text="'Note: ' + ${report.notes}"></small>
+                </td>
 
-        <!-- Status Summary Cards -->
-        <section id="sec-stats" class="stats-grid">
-            <div class="stat-card stat-total">
-                <span class="stat-label">Total Computers</span>
-                <span class="stat-value" th:text="${totalCount}">0</span>
-            </div>
-            <div class="stat-card stat-working">
-                <span class="stat-label">Working</span>
-                <span class="stat-value" th:text="${workingCount}">0</span>
-            </div>
-            <div class="stat-card stat-pending">
-                <span class="stat-label">Pending Inspection</span>
-                <span class="stat-value" th:text="${pendingCount}">0</span>
-            </div>
-            <div class="stat-card stat-maint">
-                <span class="stat-label">Under Maintenance</span>
-                <span class="stat-value" th:text="${maintenanceCount}">0</span>
-            </div>
-            <div class="stat-card stat-damaged">
-                <span class="stat-label">Damaged</span>
-                <span class="stat-value" th:text="${damagedCount}">0</span>
-            </div>
-        </section>
-
-        <!-- Report Submission Form -->
-        <section id="sec-report" class="panel">
-            <h2>Report a Computer Problem</h2>
-            <form th:action="@{/reports/submit}" method="post" enctype="multipart/form-data" class="report-grid">
-                <div class="form-group">
-                    <label for="labId">Laboratory *</label>
-                    <select id="labId" name="labId" required>
-                        <option value="">-- Select Laboratory --</option>
-                        <option th:each="lab : ${laboratories}" th:value="${lab.labId}" th:text="${lab.labName}"></option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="computerNumber">Computer Number * (e.g. PC-01)</label>
-                    <input type="text" id="computerNumber" name="computerNumber" placeholder="PC-01" required>
-                </div>
-                <div class="form-group full-width">
-                    <label for="problemDescription">Problem Description *</label>
-                    <textarea id="problemDescription" name="problemDescription" rows="2" placeholder="Describe the issue..." required></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="notes">Additional Notes</label>
-                    <input type="text" id="notes" name="notes" placeholder="Optional details...">
-                </div>
-                <div class="form-group">
-                    <label for="attachment">Picture / Video Evidence</label>
-                    <input type="file" id="attachment" name="attachment" accept="image/*,video/*">
-                </div>
-                <div class="full-width">
-                    <button type="submit" class="btn-primary">Submit Problem Report</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Submitted Reports & ICT Coordinator Management -->
-        <section id="sec-reports" class="panel">
-            <div class="panel-header">
-                <h2>Submitted Problem Reports</h2>
-                <div class="filter-links">
-                    <a th:href="@{/dashboard}" th:classappend="${selectedLabId == null} ? 'active'">All Labs</a>
-                    <a th:each="lab : ${laboratories}"
-                       th:href="@{/dashboard(labId=${lab.labId})}"
-                       th:text="${lab.labName}"
-                       th:classappend="${selectedLabId == lab.labId} ? 'active'"></a>
-                </div>
-            </div>
-
-            <div class="table-wrap">
-                <table class="mobile-cards-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Lab & PC</th>
-                            <th>Problem & Notes</th>
-                            <th>Reported By</th>
-                            <th>Evidence</th>
-                            <th>Status</th>
-                            <th sec:authorize="hasRole('ICT_COORDINATOR')">ICT Coordinator Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:if="${#lists.isEmpty(reports)}">
-                            <td colspan="7" class="empty-row">No problem reports found.</td>
-                        </tr>
-                        <tr th:each="rep : ${reports}">
-                            <td data-label="Report ID" th:text="'#' + ${rep.reportId}">#1</td>
-                            <td data-label="Lab & PC">
-                                <div>
-                                    <strong th:text="${rep.computer.laboratory.labName}">Lab 1</strong>
-                                    •
-                                    <span th:text="${rep.computer.computerNumber}">PC-01</span>
-                                </div>
-                            </td>
-                            <td data-label="Problem">
-                                <div>
-                                    <div th:text="${rep.problemDescription}">Issue</div>
-                                    <small class="muted" th:if="${rep.notes}" th:text="'Note: ' + ${rep.notes}"></small>
-                                </div>
-                            </td>
-                            <td data-label="Reported By">
-                                <div>
-                                    <span th:text="${rep.reportedBy}">prof</span><br>
-                                    <small class="muted" th:text="${#temporals.format(rep.reportDate, 'MMM dd, yyyy HH:mm')}"></small>
-                                </div>
-                            </td>
-                            <td data-label="Evidence">
-                                <a th:if="${rep.attachmentPath}" th:href="@{${rep.attachmentPath}}" target="_blank">View File</a>
-                                <span th:unless="${rep.attachmentPath}" class="muted">None</span>
-                            </td>
-                            <td data-label="Status">
-                                <span class="badge"
-                                      th:classappend="${rep.status == 'Resolved'} ? ' badge-resolved' : (${rep.status == 'Under Maintenance'} ? ' badge-maintenance' : (${rep.status == 'Damaged'} ? ' badge-damaged' : ' badge-pending'))"
-                                      th:text="${rep.status}">Pending</span>
-                            </td>
-                            <td data-label="Coordinator Action" class="action-cell" sec:authorize="hasRole('ICT_COORDINATOR')">
-                                <form th:action="@{/coordinator/reports/{id}/update(id=${rep.reportId})}" method="post" class="action-form">
-                                    <select name="newStatus" aria-label="New Status" required>
-                                        <option value="Pending" th:selected="${rep.status == 'Pending'}">Pending</option>
-                                        <option value="Under Maintenance" th:selected="${rep.status == 'Under Maintenance'}">Under Maintenance</option>
-                                        <option value="Resolved" th:selected="${rep.status == 'Resolved'}">Resolved</option>
-                                        <option value="Damaged" th:selected="${rep.status == 'Damaged'}">Damaged</option>
-                                    </select>
-                                    <input type="text" name="actionTaken" placeholder="Action taken..." required>
-                                    <button type="submit" class="btn-small">Save</button>
-                                </form>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- Maintenance History Log -->
-        <section id="sec-logs" class="panel">
-            <h2>Maintenance Activity History</h2>
-            <div class="table-wrap">
-                <table class="mobile-cards-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Report</th>
-                            <th>Lab & PC</th>
-                            <th>Action Taken</th>
-                            <th>Updated By</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:if="${#lists.isEmpty(logs)}">
-                            <td colspan="5" class="empty-row">No maintenance actions recorded yet.</td>
-                        </tr>
-                        <tr th:each="log : ${logs}">
-                            <td data-label="Date" th:text="${#temporals.format(log.maintenanceDate, 'MMM dd, yyyy HH:mm')}">Date</td>
-                            <td data-label="Report" th:text="'#' + ${log.report.reportId}">#1</td>
-                            <td data-label="Lab & PC" th:text="${log.report.computer.laboratory.labName + ' - ' + log.report.computer.computerNumber}">Lab 1 - PC-01</td>
-                            <td data-label="Action Taken" th:text="${log.actionTaken}">Replaced keyboard</td>
-                            <td data-label="Updated By" th:text="${log.coordinatorName}">ict_admin</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- User Account Management (ICT Coordinator Only) -->
-        <section id="sec-users" class="panel" sec:authorize="hasRole('ICT_COORDINATOR')">
-            <h2>Manage Faculty & Coordinator Accounts</h2>
-            <form th:action="@{/coordinator/users/create}" method="post" class="report-grid">
-                <div class="form-group">
-                    <label for="fullName">Full Name *</label>
-                    <input type="text" id="fullName" name="fullName" placeholder="e.g., Prof. Juan Dela Cruz" required>
-                </div>
-                <div class="form-group">
-                    <label for="newUsername">Username *</label>
-                    <input type="text" id="newUsername" name="username" placeholder="e.g., jdelacruz" required>
-                </div>
-                <div class="form-group">
-                    <label for="newPassword">Temporary Password *</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="newPassword" name="password" placeholder="Enter temporary password" required>
-                        <button type="button" class="toggle-password" onclick="togglePassword('newPassword', this)" aria-label="Toggle password visibility">
-                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                <line x1="1" y1="1" x2="23" y2="23"></line>
-                            </svg>
-                        </button>
+                <!-- Multi-Attachment Evidence Gallery -->
+                <td>
+                  <div th:if="${!#lists.isEmpty(report.attachmentList)}" class="d-flex flex-wrap gap-2">
+                    <div th:each="filePath : ${report.attachmentList}">
+                      <video
+                        th:if="${#strings.endsWith(#strings.toLowerCase(filePath), '.mp4') or #strings.endsWith(#strings.toLowerCase(filePath), '.mov') or #strings.endsWith(#strings.toLowerCase(filePath), '.webm')}"
+                        th:src="@{${filePath}}"
+                        controls
+                        class="evidence-video-thumb">
+                      </video>
+                      <a
+                        th:unless="${#strings.endsWith(#strings.toLowerCase(filePath), '.mp4') or #strings.endsWith(#strings.toLowerCase(filePath), '.mov') or #strings.endsWith(#strings.toLowerCase(filePath), '.webm')}"
+                        th:href="@{${filePath}}"
+                        target="_blank"
+                        rel="noopener">
+                        <img
+                          th:src="@{${filePath}}"
+                          alt="Evidence"
+                          class="evidence-img-thumb" />
+                      </a>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label for="role">Role *</label>
-                    <select id="role" name="role" required>
-                        <option value="PROFESSOR">Professor</option>
-                        <option value="ICT_COORDINATOR">ICT Coordinator</option>
-                    </select>
-                </div>
-                <div class="full-width">
-                    <button type="submit" class="btn-primary">Create User Account</button>
-                </div>
-            </form>
+                  </div>
+                  <span th:if="${#lists.isEmpty(report.attachmentList)}" class="text-muted small">No attachment</span>
+                </td>
 
-            <div class="table-wrap">
-                <table class="mobile-cards-table">
-                    <thead>
-                        <tr>
-                            <th>Full Name</th>
-                            <th>Username</th>
-                            <th>Role</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="u : ${users}">
-                            <td data-label="Full Name" th:text="${u.fullName}">Name</td>
-                            <td data-label="Username" th:text="${u.username}">username</td>
-                            <td data-label="Role" th:text="${u.role}">PROFESSOR</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
+                <td>
+                  <span
+                    class="badge"
+                    th:classappend="${report.status == 'Resolved' ? 'bg-success' : (report.status == 'In Progress' ? 'bg-info text-dark' : 'bg-warning text-dark')}"
+                    th:text="${report.status}">
+                    Pending
+                  </span>
+                </td>
+                <td class="small text-muted" th:text="${report.reportDate != null ? #temporals.format(report.reportDate, 'MMM dd, yyyy HH:mm') : ''}"></td>
+              </tr>
+              <tr th:if="${reports == null or #lists.isEmpty(reports)}">
+                <td colspan="7" class="text-center text-muted py-4">No incident reports found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
-    <!-- Mobile Bottom Navigation Bar -->
-    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-        <a href="#sec-stats" class="nav-item active">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-            <span>Stats</span>
-        </a>
-        <a href="#sec-report" class="nav-item">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-            <span>Report</span>
-        </a>
-        <a href="#sec-reports" class="nav-item">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-            <span>Issues</span>
-        </a>
-        <a href="#sec-logs" class="nav-item">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>History</span>
-        </a>
-        <a href="#sec-users" class="nav-item" sec:authorize="hasRole('ICT_COORDINATOR')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <span>Users</span>
-        </a>
-    </nav>
+  </div>
 
-    <script>
-        function togglePassword(inputId, btn) {
-            const input = document.getElementById(inputId);
-            const eyeOpen = btn.querySelector('.eye-open');
-            const eyeClosed = btn.querySelector('.eye-closed');
-            if (input.type === 'password') {
-                input.type = 'text';
-                eyeOpen.style.display = 'none';
-                eyeClosed.style.display = 'block';
-            } else {
-                input.type = 'password';
-                eyeOpen.style.display = 'block';
-                eyeClosed.style.display = 'none';
-            }
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="row g-0 text-center">
+      <div class="col">
+        <a href="#overviewSection" class="active"><i class="bi bi-speedometer2 fs-5"></i><span>Overview</span></a>
+      </div>
+      <div class="col">
+        <a href="#reportSection"><i class="bi bi-plus-circle fs-5"></i><span>Report</span></a>
+      </div>
+      <div class="col">
+        <a href="#reportsListSection"><i class="bi bi-list-check fs-5"></i><span>Logs</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const fileInput = document.getElementById("attachmentsInput");
+      const addMoreBtn = document.getElementById("addMoreEvidenceBtn");
+      const previewGrid = document.getElementById("evidencePreviewGrid");
+
+      if (!fileInput) return;
+
+      let accumulatedFiles = new DataTransfer();
+
+      addMoreBtn.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", (event) => {
+        for (const file of event.target.files) {
+          accumulatedFiles.items.add(file);
         }
+        fileInput.files = accumulatedFiles.files;
+        renderEvidencePreviews();
+      });
 
-        document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(link => {
-            link.addEventListener('click', () => {
-                document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(el => el.classList.remove('active'));
-                link.classList.add('active');
-            });
+      function removeEvidenceAt(indexToRemove) {
+        const updated = new DataTransfer();
+        Array.from(accumulatedFiles.files).forEach((file, idx) => {
+          if (idx !== indexToRemove) {
+            updated.items.add(file);
+          }
         });
-    </script>
+        accumulatedFiles = updated;
+        fileInput.files = accumulatedFiles.files;
+        renderEvidencePreviews();
+      }
+
+      function renderEvidencePreviews() {
+        previewGrid.innerHTML = "";
+        Array.from(accumulatedFiles.files).forEach((file, idx) => {
+          const card = document.createElement("div");
+          card.className = "preview-card";
+
+          const objectUrl = URL.createObjectURL(file);
+
+          if (file.type.startsWith("video/")) {
+            const video = document.createElement("video");
+            video.src = objectUrl;
+            video.muted = true;
+            video.className = "preview-media";
+            card.appendChild(video);
+          } else {
+            const img = document.createElement("img");
+            img.src = objectUrl;
+            img.alt = file.name;
+            img.className = "preview-media";
+            card.appendChild(img);
+          }
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.innerHTML = "×";
+          removeBtn.title = "Remove file";
+          removeBtn.setAttribute("aria-label", "Remove file");
+          removeBtn.className = "preview-remove-btn";
+          removeBtn.onclick = () => removeEvidenceAt(idx);
+
+          card.appendChild(removeBtn);
+          previewGrid.appendChild(card);
+        });
+      }
+    });
+  </script>
 </body>
 </html>
