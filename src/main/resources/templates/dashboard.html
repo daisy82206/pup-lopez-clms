@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,9 +22,7 @@
       background: linear-gradient(135deg, var(--pup-maroon), var(--pup-maroon-dark));
       color: #fff;
     }
-    .text-pup-maroon {
-      color: var(--pup-maroon);
-    }
+    .text-pup-maroon { color: var(--pup-maroon); }
     .btn-pup {
       background-color: var(--pup-maroon);
       color: #fff;
@@ -89,6 +87,9 @@
       line-height: 1;
       cursor: pointer;
     }
+    .coordinator-action-form {
+      min-width: 230px;
+    }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -101,7 +102,7 @@
     .bottom-nav a {
       color: #555;
       text-decoration: none;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       padding: 8px 0;
       display: flex;
       flex-direction: column;
@@ -289,6 +290,7 @@
                 <th>Evidence</th>
                 <th>Status</th>
                 <th>Date</th>
+                <th th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">Coordinator Action</th>
               </tr>
             </thead>
             <tbody>
@@ -332,20 +334,135 @@
                 <td>
                   <span
                     class="badge"
-                    th:classappend="${report.status == 'Resolved' ? 'bg-success' : (report.status == 'Under Maintenance' ? 'bg-info text-dark' : 'bg-warning text-dark')}"
+                    th:classappend="${report.status == 'Resolved' ? 'bg-success' : (report.status == 'Under Maintenance' ? 'bg-info text-dark' : (report.status == 'Damaged' ? 'bg-danger' : 'bg-warning text-dark'))}"
                     th:text="${report.status}">
                     Pending
                   </span>
                 </td>
                 <td class="small text-muted" th:text="${report.reportDate != null ? #temporals.format(report.reportDate, 'MMM dd, yyyy HH:mm') : ''}"></td>
+
+                <!-- Coordinator Status Update & Maintenance Log Form -->
+                <td th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">
+                  <form th:action="@{'/coordinator/reports/' + ${report.reportId} + '/update'}" method="post" class="coordinator-action-form d-flex flex-column gap-1">
+                    <select name="newStatus" class="form-select form-select-sm" aria-label="New status" required>
+                      <option value="Under Maintenance" th:selected="${report.status == 'Under Maintenance'}">Under Maintenance</option>
+                      <option value="Resolved" th:selected="${report.status == 'Resolved'}">Resolved (Working)</option>
+                      <option value="Damaged" th:selected="${report.status == 'Damaged'}">Damaged</option>
+                    </select>
+                    <input type="text" name="actionTaken" class="form-control form-control-sm" placeholder="Action taken (required)" required />
+                    <input type="text" name="resolutionDetails" class="form-control form-control-sm" placeholder="Resolution details (optional)" />
+                    <button type="submit" class="btn btn-sm btn-pup">Update & Log</button>
+                  </form>
+                </td>
               </tr>
               <tr th:if="${reports == null or #lists.isEmpty(reports)}">
-                <td colspan="7" class="text-center text-muted py-4">No incident reports found.</td>
+                <td colspan="8" class="text-center text-muted py-4">No incident reports found.</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+    </div>
+
+    <!-- Coordinator Only: Maintenance Logs & User Management -->
+    <div th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">
+
+      <!-- Maintenance History Logs -->
+      <div class="card section-card mb-4" id="maintenanceLogsSection">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h5 class="mb-0 fw-bold text-pup-maroon">
+            <i class="bi bi-tools me-2"></i>Maintenance & Repair History
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Log ID</th>
+                  <th>Report / PC</th>
+                  <th>Coordinator</th>
+                  <th>Action Taken</th>
+                  <th>Resolution Details</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="log : ${logs}">
+                  <td class="fw-semibold" th:text="'#' + ${log.logId}">#1</td>
+                  <td th:text="${log.report != null and log.report.computer != null ? 'Report #' + log.report.reportId + ' (' + log.report.computer.computerNumber + ')' : 'N/A'}"></td>
+                  <td th:text="${log.coordinatorName}">ict_admin</td>
+                  <td th:text="${log.actionTaken}">Replaced cable</td>
+                  <td th:text="${log.resolutionDetails ?: '—'}">—</td>
+                  <td class="small text-muted" th:text="${log.maintenanceDate != null ? #temporals.format(log.maintenanceDate, 'MMM dd, yyyy HH:mm') : ''}"></td>
+                </tr>
+                <tr th:if="${logs == null or #lists.isEmpty(logs)}">
+                  <td colspan="6" class="text-center text-muted py-4">No maintenance logs recorded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Account Management -->
+      <div class="card section-card mb-4" id="userManagementSection">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h5 class="mb-0 fw-bold text-pup-maroon">
+            <i class="bi bi-people-fill me-2"></i>User Account Management
+          </h5>
+        </div>
+        <div class="card-body">
+          <form th:action="@{/coordinator/users/create}" method="post" class="row g-3 mb-4">
+            <div class="col-md-3">
+              <label for="newFullName" class="form-label fw-semibold">Full Name</label>
+              <input type="text" id="newFullName" name="fullName" class="form-control" placeholder="Juan Dela Cruz" required />
+            </div>
+            <div class="col-md-3">
+              <label for="newUsername" class="form-label fw-semibold">Username</label>
+              <input type="text" id="newUsername" name="username" class="form-control" placeholder="jdelacruz" required />
+            </div>
+            <div class="col-md-3">
+              <label for="newPassword" class="form-label fw-semibold">Password</label>
+              <input type="password" id="newPassword" name="password" class="form-control" placeholder="Min 6 characters" required />
+            </div>
+            <div class="col-md-3">
+              <label for="newRole" class="form-label fw-semibold">Role</label>
+              <div class="d-flex gap-2">
+                <select id="newRole" name="role" class="form-select" required>
+                  <option value="PROFESSOR">Professor</option>
+                  <option value="COORDINATOR">ICT Coordinator</option>
+                </select>
+                <button type="submit" class="btn btn-pup text-nowrap">Create</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Full Name</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="u : ${users}">
+                  <td th:text="${u.userId}">1</td>
+                  <td th:text="${u.fullName}">Name</td>
+                  <td th:text="${u.username}">username</td>
+                  <td>
+                    <span class="badge" th:classappend="${u.role == 'COORDINATOR' ? 'bg-danger' : 'bg-secondary'}" th:text="${u.role}">PROFESSOR</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </div>
 
   </div>
@@ -360,7 +477,10 @@
         <a href="#reportSection"><i class="bi bi-plus-circle fs-5"></i><span>Report</span></a>
       </div>
       <div class="col">
-        <a href="#reportsListSection"><i class="bi bi-list-check fs-5"></i><span>Logs</span></a>
+        <a href="#reportsListSection"><i class="bi bi-list-check fs-5"></i><span>Reports</span></a>
+      </div>
+      <div class="col" th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">
+        <a href="#maintenanceLogsSection"><i class="bi bi-tools fs-5"></i><span>Admin</span></a>
       </div>
     </div>
   </nav>
