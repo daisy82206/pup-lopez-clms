@@ -3,6 +3,7 @@ package com.puplopez.clms.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -29,10 +30,13 @@ public class SecurityConfig {
             User user = userRepo.findByUsername(username.trim().toLowerCase())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
+            boolean isApproved = user.getStatus() == null || "APPROVED".equalsIgnoreCase(user.getStatus());
+
             return org.springframework.security.core.userdetails.User
                     .withUsername(user.getUsername())
                     .password(user.getPassword())
                     .roles(user.getRole())
+                    .disabled(!isApproved)
                     .build();
         };
     }
@@ -41,7 +45,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+                .requestMatchers("/login", "/request-account", "/css/**", "/js/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/coordinator/**").hasRole("COORDINATOR")
                 .anyRequest().authenticated()
             )
@@ -49,7 +53,13 @@ public class SecurityConfig {
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
                 .defaultSuccessUrl("/dashboard", true)
-                .failureUrl("/login?error=true")
+                .failureHandler((request, response, exception) -> {
+                    if (exception instanceof DisabledException) {
+                        response.sendRedirect("/login?pending=true");
+                    } else {
+                        response.sendRedirect("/login?error=true");
+                    }
+                })
                 .permitAll()
             )
             .logout(logout -> logout
@@ -72,6 +82,7 @@ public class SecurityConfig {
                 admin.setUsername("ict_admin");
                 admin.setPassword(passwordEncoder.encode("admin123"));
                 admin.setRole("COORDINATOR");
+                admin.setStatus("APPROVED");
                 userRepo.save(admin);
             }
         };

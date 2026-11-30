@@ -24,7 +24,10 @@ public class User {
     private String password;
 
     @Column(nullable = false, length = 30)
-    private String role; // "PROFESSOR" or "ICT_COORDINATOR"
+    private String role; // "PROFESSOR" or "COORDINATOR"
+
+    @Column(nullable = false, length = 20)
+    private String status = "APPROVED"; // "PENDING" or "APPROVED"
 
     public Integer getUserId() { return userId; }
     public void setUserId(Integer userId) { this.userId = userId; }
@@ -36,4 +39,6 @@ public class User {
     public void setPassword(String password) { this.password = password; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 }

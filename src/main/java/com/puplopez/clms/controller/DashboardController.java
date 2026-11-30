@@ -59,6 +59,44 @@ public class DashboardController {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @GetMapping("/request-account")
+    public String showRequestAccountPage() {
+        return "request-account";
+    }
+
+    @PostMapping("/request-account")
+    public String submitAccountRequest(@RequestParam String fullName,
+                                       @RequestParam String username,
+                                       @RequestParam String password,
+                                       @RequestParam String confirmPassword,
+                                       RedirectAttributes redirectAttributes) {
+        String cleanUsername = username.trim().toLowerCase();
+
+        if (!password.equals(confirmPassword)) {
+            redirectAttributes.addFlashAttribute("error", "Passwords do not match.");
+            return "redirect:/request-account";
+        }
+        if (password.length() < 6) {
+            redirectAttributes.addFlashAttribute("error", "Password must be at least 6 characters.");
+            return "redirect:/request-account";
+        }
+        if (userRepo.existsByUsername(cleanUsername)) {
+            redirectAttributes.addFlashAttribute("error", "Username '" + cleanUsername + "' is already taken or pending approval.");
+            return "redirect:/request-account";
+        }
+
+        User prof = new User();
+        prof.setFullName(fullName.trim());
+        prof.setUsername(cleanUsername);
+        prof.setPassword(passwordEncoder.encode(password));
+        prof.setRole("PROFESSOR");
+        prof.setStatus("PENDING");
+        userRepo.save(prof);
+
+        redirectAttributes.addFlashAttribute("requested", "Access request submitted! Please wait for the ICT Coordinator to approve your account.");
+        return "redirect:/login";
+    }
+
     @GetMapping("/dashboard")
     public String dashboard(@RequestParam(required = false) Integer labId,
                             Authentication auth,
@@ -80,7 +118,8 @@ public class DashboardController {
 
         model.addAttribute("reports", reports);
         model.addAttribute("logs", logRepo.findAllByOrderByMaintenanceDateDesc());
-        model.addAttribute("users", userRepo.findAll());
+        model.addAttribute("pendingUsers", userRepo.findByStatusOrderByUserIdDesc("PENDING"));
+        model.addAttribute("users", userRepo.findByStatusOrderByUserIdDesc("APPROVED"));
         return "dashboard";
     }
 
@@ -176,6 +215,24 @@ public class DashboardController {
         return "redirect:/dashboard";
     }
 
+    @PostMapping("/coordinator/users/{userId}/approve")
+    public String approveUserRequest(@PathVariable Integer userId, RedirectAttributes redirectAttributes) {
+        User user = userRepo.findById(userId).orElseThrow();
+        user.setStatus("APPROVED");
+        userRepo.save(user);
+        redirectAttributes.addFlashAttribute("success", "Approved account access for " + user.getFullName() + " (" + user.getUsername() + ").");
+        return "redirect:/dashboard";
+    }
+
+    @PostMapping("/coordinator/users/{userId}/deny")
+    public String denyUserRequest(@PathVariable Integer userId, RedirectAttributes redirectAttributes) {
+        User user = userRepo.findById(userId).orElseThrow();
+        String name = user.getFullName();
+        userRepo.delete(user);
+        redirectAttributes.addFlashAttribute("success", "Denied and removed account request for " + name + ".");
+        return "redirect:/dashboard";
+    }
+
     @PostMapping("/coordinator/users/create")
     public String createUser(@RequestParam String fullName,
                              @RequestParam String username,
@@ -193,6 +250,7 @@ public class DashboardController {
         newUser.setUsername(cleanUsername);
         newUser.setPassword(passwordEncoder.encode(password));
         newUser.setRole(role);
+        newUser.setStatus("APPROVED");
         userRepo.save(newUser);
 
         redirectAttributes.addFlashAttribute("success", "Account created for " + fullName + " (" + cleanUsername + ").");

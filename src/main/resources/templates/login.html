@@ -18,8 +18,6 @@
             overflow-x: hidden;
             background: #1e0a0a;
         }
-
-        /* Blurred PUP Pylon Background Layer */
         body.login-page::before {
             content: "";
             position: fixed;
@@ -31,8 +29,6 @@
             transform: scale(1.04);
             z-index: -1;
         }
-
-        /* Frosted Glass Login Card */
         .login-card {
             width: 100%;
             max-width: 420px;
@@ -45,73 +41,66 @@
             padding: 2.25rem 2rem;
             animation: cardFadeIn 0.45s ease-out;
         }
-
         .login-card h2 {
             color: #800000;
             font-weight: 700;
-            letter-spacing: -0.3px;
             margin-bottom: 0.25rem;
         }
-
         .login-card .subtitle {
             color: #555;
             font-size: 0.9rem;
             margin-bottom: 1.5rem;
         }
-
         .login-card input[type="text"],
         .login-card input[type="password"] {
             background: rgba(255, 255, 255, 0.95);
             border: 1px solid #d1d5db;
             border-radius: 8px;
-            transition: border-color 0.2s, box-shadow 0.2s;
         }
-
         .login-card input[type="text"]:focus,
         .login-card input[type="password"]:focus {
             border-color: #800000;
             box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.15);
             outline: none;
         }
-
         .login-card .btn-primary {
             background: linear-gradient(135deg, #800000, #5a0000);
             border: none;
             border-radius: 8px;
             font-weight: 600;
-            letter-spacing: 0.2px;
             padding: 0.72rem 1rem;
-            transition: transform 0.15s ease, box-shadow 0.2s ease;
         }
-
         .login-card .btn-primary:hover {
             background: linear-gradient(135deg, #680000, #470000);
             box-shadow: 0 6px 16px rgba(128, 0, 0, 0.3);
-            transform: translateY(-1px);
         }
-
+        .alert-warning-box {
+            background: #fff3cd;
+            color: #664d03;
+            border: 1px solid #ffecb5;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+        }
         .login-card .auth-footer {
             color: #555;
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             margin-top: 1.35rem;
             margin-bottom: 0;
             text-align: center;
-            line-height: 1.45;
         }
-
-        .login-card .auth-footer strong {
+        .login-card .auth-footer a {
             color: #800000;
+            font-weight: 600;
+            text-decoration: none;
         }
-
+        .login-card .auth-footer a:hover {
+            text-decoration: underline;
+        }
         @keyframes cardFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
@@ -123,9 +112,13 @@
         <div th:if="${param.error}" class="alert alert-error">
             Invalid username or password.
         </div>
+        <div th:if="${param.pending}" class="alert-warning-box">
+            Your account request is still awaiting approval from the ICT Coordinator.
+        </div>
         <div th:if="${param.logout}" class="alert alert-success">
             You have been logged out successfully.
         </div>
+        <div th:if="${requested}" class="alert alert-success" th:text="${requested}"></div>
 
         <form th:action="@{/login}" method="post">
             <div class="form-group">
@@ -154,7 +147,7 @@
         </form>
 
         <p class="auth-footer">
-            Need a faculty account? Please request credentials from the <strong>PUP Lopez ICT Coordinator</strong>.
+            Faculty member without access? <a th:href="@{/request-account}">Request Account Access</a>
         </p>
     </div>
 
