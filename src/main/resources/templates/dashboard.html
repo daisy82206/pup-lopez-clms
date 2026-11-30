@@ -272,7 +272,11 @@
       </button>
       <button type="button" class="sidebar-link" data-target="reportsListSection">
         <span><i class="bi bi-journal-text me-2"></i>Incident Reports</span>
-        <span class="badge bg-light text-dark rounded-pill" th:text="${reports != null ? #lists.size(reports) : 0}">0</span>
+        <span
+          id="reportsNotifBadge"
+          th:if="${reports != null and !#lists.isEmpty(reports)}"
+          class="badge bg-light text-dark rounded-pill"
+          th:text="${#lists.size(reports)}">0</span>
       </button>
 
       <!-- Coordinator Admin Navigation -->
@@ -284,6 +288,7 @@
         <button type="button" class="sidebar-link" data-target="accountRequestsSection">
           <span><i class="bi bi-person-check me-2"></i>Access Requests</span>
           <span
+            id="requestsNotifBadge"
             th:if="${pendingUsers != null and !#lists.isEmpty(pendingUsers)}"
             class="badge bg-warning text-dark rounded-pill"
             th:text="${#lists.size(pendingUsers)}">0</span>
@@ -811,7 +816,39 @@
       if (expandBtn) expandBtn.addEventListener("click", showSidebar);
       if (backdrop) backdrop.addEventListener("click", hideSidebar);
 
-      // 2. Single-Section View Switcher (Only show selected sidebar panel)
+      // 2. Notification Badge Auto-Hide When Section Is Checked
+      const notifConfig = {
+        reportsListSection: { badgeId: "reportsNotifBadge", storageKey: "clmsSeenReportsCount" },
+        accountRequestsSection: { badgeId: "requestsNotifBadge", storageKey: "clmsSeenRequestsCount" }
+      };
+
+      function syncNotifBadges() {
+        Object.values(notifConfig).forEach(({ badgeId, storageKey }) => {
+          const badge = document.getElementById(badgeId);
+          if (!badge) return;
+          const currentCount = parseInt(badge.textContent.trim(), 10) || 0;
+          const seenCount = parseInt(localStorage.getItem(storageKey) || "0", 10);
+          if (currentCount <= seenCount) {
+            badge.classList.add("d-none");
+          } else {
+            badge.classList.remove("d-none");
+          }
+        });
+      }
+
+      function markNotifSeen(targetId) {
+        const cfg = notifConfig[targetId];
+        if (!cfg) return;
+        const badge = document.getElementById(cfg.badgeId);
+        if (!badge) return;
+        const currentCount = parseInt(badge.textContent.trim(), 10) || 0;
+        localStorage.setItem(cfg.storageKey, String(currentCount));
+        badge.classList.add("d-none");
+      }
+
+      syncNotifBadges();
+
+      // 3. Single-Section View Switcher (Only show selected sidebar panel)
       function activatePanel(targetId) {
         const targetPanel = document.getElementById(targetId);
         if (!targetPanel) return;
@@ -828,6 +865,7 @@
         }
 
         sessionStorage.setItem("clmsActiveSection", targetId);
+        markNotifSeen(targetId);
 
         if (isMobileView()) {
           hideSidebar();
@@ -856,7 +894,7 @@
         activatePanel("overviewSection");
       }
 
-      // 3. Clean Custom PC Combo Box
+      // 4. Clean Custom PC Combo Box
       const labSelect = document.getElementById("labId");
       const pcInput = document.getElementById("computerNumber");
       const pcMenu = document.getElementById("pcComboMenu");
@@ -954,7 +992,7 @@
         });
       }
 
-      // 4. Instant Submitted Reports Laboratory Filter
+      // 5. Instant Submitted Reports Laboratory Filter
       const reportLabFilter = document.getElementById("reportLabFilter");
       const reportsTable = document.getElementById("submittedReportsTable");
       const noFilteredRow = document.getElementById("noFilteredReportsRow");
@@ -982,7 +1020,7 @@
         reportLabFilter.addEventListener("change", applyReportTableFilter);
       }
 
-      // 5. Multiple Picture/Video Evidence Preview & Removal
+      // 6. Multiple Picture/Video Evidence Preview & Removal
       const fileInput = document.getElementById("attachmentsInput");
       const addMoreBtn = document.getElementById("addMoreEvidenceBtn");
       const previewGrid = document.getElementById("evidencePreviewGrid");
