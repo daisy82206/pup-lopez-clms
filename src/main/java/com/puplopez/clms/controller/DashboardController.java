@@ -102,6 +102,12 @@ public class DashboardController {
                             Authentication auth,
                             Model model) {
         model.addAttribute("username", auth.getName());
+
+        boolean isCoordinator = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_COORDINATOR"))
+                || "ict_admin".equalsIgnoreCase(auth.getName());
+        model.addAttribute("isCoordinator", isCoordinator);
+
         model.addAttribute("laboratories", labRepo.findAll());
         model.addAttribute("computers", computerRepo.findAll());
         model.addAttribute("selectedLabId", labId);

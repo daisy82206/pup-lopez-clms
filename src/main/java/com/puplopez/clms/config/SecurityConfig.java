@@ -76,7 +76,12 @@ public class SecurityConfig {
     @Bean
     public CommandLineRunner seedDefaultAdmin(UserRepository userRepo, PasswordEncoder passwordEncoder) {
         return args -> {
-            if (!userRepo.existsByUsername("ict_admin")) {
+            userRepo.findByUsername("ict_admin").ifPresentOrElse(existing -> {
+                if (existing.getStatus() == null || existing.getStatus().isBlank()) {
+                    existing.setStatus("APPROVED");
+                    userRepo.save(existing);
+                }
+            }, () -> {
                 User admin = new User();
                 admin.setFullName("ICT Coordinator");
                 admin.setUsername("ict_admin");
@@ -84,7 +89,7 @@ public class SecurityConfig {
                 admin.setRole("COORDINATOR");
                 admin.setStatus("APPROVED");
                 userRepo.save(admin);
-            }
+            });
         };
     }
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -251,7 +251,7 @@
       </a>
 
       <!-- Coordinator Admin Navigation -->
-      <div th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">
+      <div th:if="${isCoordinator}">
         <div class="sidebar-section-label mt-2">ICT Coordinator</div>
         <a href="#maintenanceLogsSection" class="sidebar-link">
           <span><i class="bi bi-tools me-2"></i>Maintenance Logs</span>
@@ -462,7 +462,7 @@
                   <th>Evidence</th>
                   <th>Status</th>
                   <th>Date</th>
-                  <th th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">Coordinator Action</th>
+                  <th th:if="${isCoordinator}">Coordinator Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -508,7 +508,7 @@
                     </span>
                   </td>
                   <td class="small text-muted" th:text="${report.reportDate != null ? #temporals.format(report.reportDate, 'MMM dd, yyyy hh:mm a') : ''}"></td>
-                  <td th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">
+                  <td th:if="${isCoordinator}">
                     <form th:action="@{'/coordinator/reports/' + ${report.reportId} + '/update'}" method="post" class="coordinator-action-form d-flex flex-column gap-1">
                       <select name="newStatus" class="form-select form-select-sm" aria-label="New status" required>
                         <option value="Under Maintenance" th:selected="${report.status == 'Under Maintenance'}">Under Maintenance</option>
@@ -531,7 +531,7 @@
       </div>
 
       <!-- Coordinator Only Panels -->
-      <div th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">
+      <div th:if="${isCoordinator}">
 
         <!-- Pending Faculty Account Requests -->
         <div class="card section-card mb-4" id="accountRequestsSection">
