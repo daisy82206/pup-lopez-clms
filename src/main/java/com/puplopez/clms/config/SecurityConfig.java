@@ -19,27 +19,6 @@ import com.puplopez.clms.repository.UserRepository;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/css/**", "/js/**", "/images/**", "/register").permitAll()
-                .requestMatchers("/coordinator/**").hasRole("ICT_COORDINATOR")
-                .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
-                .loginPage("/login")
-                .defaultSuccessUrl("/dashboard", true)
-                .permitAll()
-            )
-            .logout(logout -> logout
-                .logoutSuccessUrl("/login?logout")
-                .permitAll()
-            );
-
-        return http.build();
-    }
-
-    @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
@@ -47,26 +26,52 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepo) {
         return username -> {
-            User user = userRepo.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+            User user = userRepo.findByUsername(username.trim().toLowerCase())
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
-            return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getUsername())
-                .password(user.getPassword())
-                .roles(user.getRole())
-                .build();
+            return org.springframework.security.core.userdetails.User
+                    .withUsername(user.getUsername())
+                    .password(user.getPassword())
+                    .roles(user.getRole())
+                    .build();
         };
     }
 
     @Bean
-    public CommandLineRunner seedDefaultAdmin(UserRepository userRepo, PasswordEncoder encoder) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+                .requestMatchers("/coordinator/**").hasRole("COORDINATOR")
+                .anyRequest().authenticated()
+            )
+            .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/dashboard", true)
+                .failureUrl("/login?error=true")
+                .permitAll()
+            )
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login?logout=true")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .permitAll()
+            );
+
+        return http.build();
+    }
+
+    @Bean
+    public CommandLineRunner seedDefaultAdmin(UserRepository userRepo, PasswordEncoder passwordEncoder) {
         return args -> {
             if (!userRepo.existsByUsername("ict_admin")) {
                 User admin = new User();
-                admin.setFullName("PUP Lopez ICT Coordinator");
+                admin.setFullName("ICT Coordinator");
                 admin.setUsername("ict_admin");
-                admin.setPassword(encoder.encode("admin123"));
-                admin.setRole("ICT_COORDINATOR");
+                admin.setPassword(passwordEncoder.encode("admin123"));
+                admin.setRole("COORDINATOR");
                 userRepo.save(admin);
             }
         };
