@@ -161,6 +161,21 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     }
 
+    /* Clickable Maintenance Log Rows */
+    .clickable-log-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .clickable-log-row:hover {
+      background-color: #fdf2f2 !important;
+    }
+    .detail-box {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+
     /* Custom PC Combo Dropdown */
     .pc-combo-wrapper { position: relative; }
     .pc-combo-menu {
@@ -644,10 +659,11 @@
       <!-- 5. Maintenance History Logs Section (Coordinator Only) -->
       <div th:if="${isCoordinator}" class="dashboard-panel" id="maintenanceLogsSection">
         <div class="card section-card">
-          <div class="card-header bg-white py-3 border-bottom">
+          <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-bold text-pup-maroon">
               <i class="bi bi-tools me-2"></i>Maintenance & Repair History
             </h5>
+            <small class="text-muted"><i class="bi bi-hand-index-thumb me-1"></i>Click any row to view full details</small>
           </div>
           <div class="card-body p-0">
             <div class="table-responsive">
@@ -663,7 +679,24 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr th:each="log : ${logs}">
+                  <tr
+                    th:each="log : ${logs}"
+                    class="clickable-log-row"
+                    th:attr="
+                      data-log-id=${'#' + log.logId},
+                      data-report-id=${log.report != null ? '#' + log.report.reportId : 'N/A'},
+                      data-pc=${log.report != null and log.report.computer != null ? log.report.computer.computerNumber : 'N/A'},
+                      data-lab=${log.report != null and log.report.computer != null and log.report.computer.laboratory != null ? log.report.computer.laboratory.labName : 'N/A'},
+                      data-status=${log.report != null ? log.report.status : 'N/A'},
+                      data-reported-by=${log.report != null ? log.report.reportedBy : 'N/A'},
+                      data-report-date=${log.report != null and log.report.reportDate != null ? #temporals.format(log.report.reportDate, 'MMM dd, yyyy hh:mm a') : 'N/A'},
+                      data-problem=${log.report != null ? log.report.problemDescription : 'N/A'},
+                      data-notes=${log.report != null and log.report.notes != null and !#strings.isEmpty(log.report.notes) ? log.report.notes : 'None'},
+                      data-attachments=${log.report != null and !#lists.isEmpty(log.report.attachmentList) ? #strings.listJoin(log.report.attachmentList, '|') : ''},
+                      data-coordinator=${log.coordinatorName},
+                      data-action=${log.actionTaken},
+                      data-resolution=${log.resolutionDetails != null and !#strings.isEmpty(log.resolutionDetails) ? log.resolutionDetails : 'None'},
+                      data-date=${log.maintenanceDate != null ? #temporals.format(log.maintenanceDate, 'MMM dd, yyyy hh:mm a') : 'N/A'}">
                     <td class="fw-semibold" th:text="'#' + ${log.logId}">#1</td>
                     <td th:text="${log.report != null and log.report.computer != null ? 'Report #' + log.report.reportId + ' (' + log.report.computer.computerNumber + ')' : 'N/A'}"></td>
                     <td th:text="${log.coordinatorName}">ict_admin</td>
@@ -759,6 +792,81 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Maintenance Log Complete Details Modal -->
+  <div class="modal fade" id="maintenanceDetailModal" tabindex="-1" aria-labelledby="maintenanceDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header text-white" style="background-color: #800000;">
+          <h5 class="modal-title fw-bold" id="maintenanceDetailModalLabel">
+            <i class="bi bi-tools me-2 text-warning"></i>Maintenance Log Details <span id="modalLogId" class="ms-1"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Laboratory & Unit</div>
+                <div class="fw-bold text-dark" id="modalLabPc">—</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Linked Incident Report</div>
+                <div class="fw-bold text-dark" id="modalReportId">—</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Current Report Status</div>
+                <div class="mt-1"><span id="modalStatusBadge" class="badge bg-secondary">—</span></div>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-pup-maroon border-bottom pb-1 mb-2">Original Incident Report</h6>
+          <div class="detail-box mb-3">
+            <div class="d-flex flex-wrap justify-content-between text-muted small mb-2">
+              <span><strong>Reported By:</strong> <span id="modalReportedBy">—</span></span>
+              <span><strong>Reported On:</strong> <span id="modalReportDate">—</span></span>
+            </div>
+            <div class="mb-2">
+              <div class="text-muted small">Problem Description</div>
+              <div class="fw-semibold" id="modalProblem">—</div>
+            </div>
+            <div class="mb-2">
+              <div class="text-muted small">Additional Notes</div>
+              <div id="modalNotes">None</div>
+            </div>
+            <div id="modalEvidenceWrapper" class="mt-2 d-none">
+              <div class="text-muted small mb-1">Attached Evidence</div>
+              <div id="modalEvidenceGrid" class="d-flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-pup-maroon border-bottom pb-1 mb-2">Coordinator Maintenance Action</h6>
+          <div class="detail-box">
+            <div class="d-flex flex-wrap justify-content-between text-muted small mb-2">
+              <span><strong>Handled By:</strong> <span id="modalCoordinator">—</span></span>
+              <span><strong>Logged On:</strong> <span id="modalLogDate">—</span></span>
+            </div>
+            <div class="mb-2">
+              <div class="text-muted small">Action Taken</div>
+              <div class="fw-semibold" id="modalAction">—</div>
+            </div>
+            <div>
+              <div class="text-muted small">Resolution Details</div>
+              <div id="modalResolution">None</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -902,7 +1010,6 @@
         });
       });
 
-      // Restore last selected panel on reload (or default to overviewSection)
       const savedSection = sessionStorage.getItem("clmsActiveSection");
       if (savedSection && document.getElementById(savedSection)) {
         activatePanel(savedSection);
@@ -910,7 +1017,72 @@
         activatePanel("overviewSection");
       }
 
-      // 4. Clean Custom PC Combo Box
+      // 4. Clickable Maintenance Log Rows -> Complete Details Modal
+      const detailModalEl = document.getElementById("maintenanceDetailModal");
+      if (detailModalEl) {
+        const detailModal = new bootstrap.Modal(detailModalEl);
+        document.querySelectorAll(".clickable-log-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            const d = row.dataset;
+            document.getElementById("modalLogId").textContent = d.logId || "";
+            document.getElementById("modalLabPc").textContent = `${d.lab || "N/A"} — ${d.pc || "N/A"}`;
+            document.getElementById("modalReportId").textContent = d.reportId || "N/A";
+            document.getElementById("modalReportedBy").textContent = d.reportedBy || "N/A";
+            document.getElementById("modalReportDate").textContent = d.reportDate || "N/A";
+            document.getElementById("modalProblem").textContent = d.problem || "N/A";
+            document.getElementById("modalNotes").textContent = d.notes || "None";
+            document.getElementById("modalCoordinator").textContent = d.coordinator || "N/A";
+            document.getElementById("modalLogDate").textContent = d.date || "N/A";
+            document.getElementById("modalAction").textContent = d.action || "N/A";
+            document.getElementById("modalResolution").textContent = d.resolution || "None";
+
+            const statusBadge = document.getElementById("modalStatusBadge");
+            const st = d.status || "Pending";
+            statusBadge.textContent = st;
+            statusBadge.className = "badge " + (
+              st === "Resolved" ? "bg-success" :
+              st === "Under Maintenance" ? "bg-info text-dark" :
+              st === "Damaged" ? "bg-danger" : "bg-warning text-dark"
+            );
+
+            const evidenceWrapper = document.getElementById("modalEvidenceWrapper");
+            const evidenceGrid = document.getElementById("modalEvidenceGrid");
+            evidenceGrid.innerHTML = "";
+
+            if (d.attachments && d.attachments.trim() !== "") {
+              const paths = d.attachments.split("|").filter(Boolean);
+              paths.forEach((filePath) => {
+                const lower = filePath.toLowerCase();
+                if (lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".webm")) {
+                  const video = document.createElement("video");
+                  video.src = filePath;
+                  video.controls = true;
+                  video.className = "evidence-video-thumb";
+                  evidenceGrid.appendChild(video);
+                } else {
+                  const link = document.createElement("a");
+                  link.href = filePath;
+                  link.target = "_blank";
+                  link.rel = "noopener";
+                  const img = document.createElement("img");
+                  img.src = filePath;
+                  img.alt = "Evidence";
+                  img.className = "evidence-img-thumb";
+                  link.appendChild(img);
+                  evidenceGrid.appendChild(link);
+                }
+              });
+              evidenceWrapper.classList.remove("d-none");
+            } else {
+              evidenceWrapper.classList.add("d-none");
+            }
+
+            detailModal.show();
+          });
+        });
+      }
+
+      // 5. Clean Custom PC Combo Box
       const labSelect = document.getElementById("labId");
       const pcInput = document.getElementById("computerNumber");
       const pcMenu = document.getElementById("pcComboMenu");
@@ -1008,7 +1180,7 @@
         });
       }
 
-      // 5. Instant Submitted Reports Laboratory Filter
+      // 6. Instant Submitted Reports Laboratory Filter
       const reportLabFilter = document.getElementById("reportLabFilter");
       const reportsTable = document.getElementById("submittedReportsTable");
       const noFilteredRow = document.getElementById("noFilteredReportsRow");
@@ -1036,7 +1208,7 @@
         reportLabFilter.addEventListener("change", applyReportTableFilter);
       }
 
-      // 6. Multiple Picture/Video Evidence Preview & Removal
+      // 7. Multiple Picture/Video Evidence Preview & Removal
       const fileInput = document.getElementById("attachmentsInput");
       const addMoreBtn = document.getElementById("addMoreEvidenceBtn");
       const previewGrid = document.getElementById("evidencePreviewGrid");
