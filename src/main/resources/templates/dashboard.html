@@ -205,7 +205,16 @@
 
             <div class="col-md-4">
               <label for="computerNumber" class="form-label fw-semibold">PC Number</label>
-              <input type="text" id="computerNumber" name="computerNumber" class="form-control" placeholder="e.g., PC-01" required />
+              <input
+                type="text"
+                id="computerNumber"
+                name="computerNumber"
+                list="pcNumberOptions"
+                class="form-control"
+                placeholder="Select laboratory first..."
+                autocomplete="off"
+                required />
+              <datalist id="pcNumberOptions"></datalist>
             </div>
 
             <div class="col-md-4">
@@ -339,7 +348,7 @@
                     Pending
                   </span>
                 </td>
-                <td class="small text-muted" th:text="${report.reportDate != null ? #temporals.format(report.reportDate, 'MMM dd, yyyy HH:mm') : ''}"></td>
+                <td class="small text-muted" th:text="${report.reportDate != null ? #temporals.format(report.reportDate, 'MMM dd, yyyy hh:mm a') : ''}"></td>
 
                 <!-- Coordinator Status Update & Maintenance Log Form -->
                 <td th:if="${#authorization.expression('hasRole(''COORDINATOR'')') or username == 'ict_admin'}">
@@ -394,7 +403,7 @@
                   <td th:text="${log.coordinatorName}">ict_admin</td>
                   <td th:text="${log.actionTaken}">Replaced cable</td>
                   <td th:text="${log.resolutionDetails ?: '—'}">—</td>
-                  <td class="small text-muted" th:text="${log.maintenanceDate != null ? #temporals.format(log.maintenanceDate, 'MMM dd, yyyy HH:mm') : ''}"></td>
+                  <td class="small text-muted" th:text="${log.maintenanceDate != null ? #temporals.format(log.maintenanceDate, 'MMM dd, yyyy hh:mm a') : ''}"></td>
                 </tr>
                 <tr th:if="${logs == null or #lists.isEmpty(logs)}">
                   <td colspan="6" class="text-center text-muted py-4">No maintenance logs recorded yet.</td>
@@ -488,6 +497,48 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+      // 1. Dynamic PC Number combo box (dropdown + free typing) filtered by selected lab
+      const labSelect = document.getElementById("labId");
+      const pcInput = document.getElementById("computerNumber");
+      const pcDatalist = document.getElementById("pcNumberOptions");
+
+      if (labSelect && pcInput && pcDatalist) {
+        const labPcLimits = {
+          "1": 24, // Laboratory 1: PC-01 to PC-24
+          "2": 22, // Laboratory 2: PC-01 to PC-22
+          "3": 27  // Laboratory 3: PC-01 to PC-27
+        };
+
+        function updatePcOptions() {
+          const selectedLabId = labSelect.value;
+          const selectedText = labSelect.options[labSelect.selectedIndex]?.text || "";
+          let count = labPcLimits[selectedLabId] || 0;
+
+          if (!count) {
+            if (selectedText.includes("1")) count = 24;
+            else if (selectedText.includes("2")) count = 22;
+            else if (selectedText.includes("3")) count = 27;
+          }
+
+          pcInput.value = "";
+          pcDatalist.innerHTML = "";
+
+          if (count > 0) {
+            pcInput.placeholder = `Select or type PC-01 to PC-${String(count).padStart(2, "0")}`;
+            for (let i = 1; i <= count; i++) {
+              const opt = document.createElement("option");
+              opt.value = `PC-${String(i).padStart(2, "0")}`;
+              pcDatalist.appendChild(opt);
+            }
+          } else {
+            pcInput.placeholder = "Select laboratory first...";
+          }
+        }
+
+        labSelect.addEventListener("change", updatePcOptions);
+      }
+
+      // 2. Multiple picture/video evidence preview & removal
       const fileInput = document.getElementById("attachmentsInput");
       const addMoreBtn = document.getElementById("addMoreEvidenceBtn");
       const previewGrid = document.getElementById("evidencePreviewGrid");
