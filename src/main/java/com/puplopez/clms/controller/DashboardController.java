@@ -59,43 +59,6 @@ public class DashboardController {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @GetMapping("/register")
-    public String showRegisterPage() {
-        return "register";
-    }
-
-    @PostMapping("/register")
-    public String registerProfessor(@RequestParam String fullName,
-                                    @RequestParam String username,
-                                    @RequestParam String password,
-                                    @RequestParam String confirmPassword,
-                                    RedirectAttributes redirectAttributes) {
-        String cleanUsername = username.trim().toLowerCase();
-
-        if (!password.equals(confirmPassword)) {
-            redirectAttributes.addFlashAttribute("error", "Passwords do not match.");
-            return "redirect:/register";
-        }
-        if (password.length() < 6) {
-            redirectAttributes.addFlashAttribute("error", "Password must be at least 6 characters.");
-            return "redirect:/register";
-        }
-        if (userRepo.existsByUsername(cleanUsername)) {
-            redirectAttributes.addFlashAttribute("error", "Username '" + cleanUsername + "' is already taken.");
-            return "redirect:/register";
-        }
-
-        User prof = new User();
-        prof.setFullName(fullName.trim());
-        prof.setUsername(cleanUsername);
-        prof.setPassword(passwordEncoder.encode(password));
-        prof.setRole("PROFESSOR");
-        userRepo.save(prof);
-
-        redirectAttributes.addFlashAttribute("registered", "Account created! You can now sign in.");
-        return "redirect:/login";
-    }
-
     @GetMapping("/dashboard")
     public String dashboard(@RequestParam(required = false) Integer labId,
                             Authentication auth,

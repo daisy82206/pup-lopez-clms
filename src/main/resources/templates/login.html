@@ -90,14 +90,17 @@
             transform: translateY(-1px);
         }
 
-        .login-card .auth-footer a {
-            color: #800000;
-            font-weight: 600;
-            text-decoration: none;
+        .login-card .auth-footer {
+            color: #555;
+            font-size: 0.85rem;
+            margin-top: 1.35rem;
+            margin-bottom: 0;
+            text-align: center;
+            line-height: 1.45;
         }
 
-        .login-card .auth-footer a:hover {
-            text-decoration: underline;
+        .login-card .auth-footer strong {
+            color: #800000;
         }
 
         @keyframes cardFadeIn {
@@ -123,7 +126,6 @@
         <div th:if="${param.logout}" class="alert alert-success">
             You have been logged out successfully.
         </div>
-        <div th:if="${registered}" class="alert alert-success" th:text="${registered}"></div>
 
         <form th:action="@{/login}" method="post">
             <div class="form-group">
@@ -152,7 +154,7 @@
         </form>
 
         <p class="auth-footer">
-            Faculty member without an account? <a th:href="@{/register}">Sign Up</a>
+            Need a faculty account? Please request credentials from the <strong>PUP Lopez ICT Coordinator</strong>.
         </p>
     </div>
 
