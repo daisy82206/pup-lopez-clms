@@ -161,12 +161,14 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     }
 
-    /* Clickable Maintenance Log Rows */
-    .clickable-log-row {
+    /* Clickable Table Rows */
+    .clickable-log-row,
+    .clickable-report-row {
       cursor: pointer;
       transition: background-color 0.15s ease;
     }
-    .clickable-log-row:hover {
+    .clickable-log-row:hover,
+    .clickable-report-row:hover {
       background-color: #fdf2f2 !important;
     }
     .detail-box {
@@ -503,13 +505,16 @@
         </div>
       </div>
 
-      <!-- 3. Submitted Reports Section -->
+      <!-- 3. Submitted Reports Section (Clickable for Both Professors & Coordinators) -->
       <div class="dashboard-panel" id="reportsListSection">
         <div class="card section-card">
           <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold text-pup-maroon">
-              <i class="bi bi-journal-text me-2"></i>Submitted Incident Reports
-            </h5>
+            <div>
+              <h5 class="mb-0 fw-bold text-pup-maroon">
+                <i class="bi bi-journal-text me-2"></i>Submitted Incident Reports
+              </h5>
+              <small class="text-muted"><i class="bi bi-hand-index-thumb me-1"></i>Click any row to view full report & repair details</small>
+            </div>
             <form id="reportFilterForm" th:action="@{/dashboard}" method="get" class="d-flex gap-2">
               <select id="reportLabFilter" name="labId" class="form-select form-select-sm" aria-label="Filter by laboratory">
                 <option value="">All Laboratories</option>
@@ -541,7 +546,19 @@
                 <tbody>
                   <tr
                     th:each="report : ${reports}"
-                    th:attr="data-lab-id=${report.computer != null and report.computer.laboratory != null ? report.computer.laboratory.labId : ''}">
+                    class="clickable-report-row"
+                    th:attr="
+                      data-lab-id=${report.computer != null and report.computer.laboratory != null ? report.computer.laboratory.labId : ''},
+                      data-report-num=${report.reportId},
+                      data-report-id=${'#' + report.reportId},
+                      data-pc=${report.computer != null ? report.computer.computerNumber : 'N/A'},
+                      data-lab=${report.computer != null and report.computer.laboratory != null ? report.computer.laboratory.labName : 'N/A'},
+                      data-status=${report.status ?: 'Pending'},
+                      data-reported-by=${report.reportedBy ?: 'N/A'},
+                      data-report-date=${report.reportDate != null ? #temporals.format(report.reportDate, 'MMM dd, yyyy hh:mm a') : 'N/A'},
+                      data-problem=${report.problemDescription ?: 'N/A'},
+                      data-notes=${report.notes != null and !#strings.isEmpty(report.notes) ? report.notes : 'None'},
+                      data-attachments=${!#lists.isEmpty(report.attachmentList) ? #strings.listJoin(report.attachmentList, '|') : ''}">
                     <td class="fw-semibold" th:text="'#' + ${report.reportId}">#1</td>
                     <td>
                       <div class="fw-semibold" th:text="${report.computer != null ? report.computer.computerNumber : 'N/A'}">PC-01</div>
@@ -795,7 +812,83 @@
     </div>
   </div>
 
-  <!-- Maintenance Log Complete Details Modal -->
+  <!-- Hidden Maintenance History Store (Provides Repair History to Incident Report Modal for Professors & Coordinators) -->
+  <div id="hiddenLogsData" class="d-none">
+    <div
+      th:each="log : ${logs}"
+      class="log-history-entry"
+      th:attr="
+        data-report-num=${log.report != null ? log.report.reportId : ''},
+        data-log-id=${'#' + log.logId},
+        data-coordinator=${log.coordinatorName},
+        data-action=${log.actionTaken},
+        data-resolution=${log.resolutionDetails != null and !#strings.isEmpty(log.resolutionDetails) ? log.resolutionDetails : 'None'},
+        data-date=${log.maintenanceDate != null ? #temporals.format(log.maintenanceDate, 'MMM dd, yyyy hh:mm a') : 'N/A'}">
+    </div>
+  </div>
+
+  <!-- Incident Report Complete Details Modal (For Professors & Coordinators) -->
+  <div class="modal fade" id="reportDetailModal" tabindex="-1" aria-labelledby="reportDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header text-white" style="background-color: #800000;">
+          <h5 class="modal-title fw-bold" id="reportDetailModalLabel">
+            <i class="bi bi-journal-text me-2 text-warning"></i>Incident Report Details <span id="repModalId" class="ms-1"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Laboratory & Unit</div>
+                <div class="fw-bold text-dark" id="repModalLabPc">—</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Reported By</div>
+                <div class="fw-bold text-dark" id="repModalReportedBy">—</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Current Status</div>
+                <div class="mt-1"><span id="repModalStatusBadge" class="badge bg-secondary">—</span></div>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-pup-maroon border-bottom pb-1 mb-2">Submitted Report Information</h6>
+          <div class="detail-box mb-3">
+            <div class="text-muted small mb-2">
+              <strong>Date & Time Submitted:</strong> <span id="repModalDate">—</span>
+            </div>
+            <div class="mb-2">
+              <div class="text-muted small">Problem Description</div>
+              <div class="fw-semibold" id="repModalProblem">—</div>
+            </div>
+            <div class="mb-2">
+              <div class="text-muted small">Additional Notes</div>
+              <div id="repModalNotes">None</div>
+            </div>
+            <div id="repModalEvidenceWrapper" class="mt-2 d-none">
+              <div class="text-muted small mb-1">Attached Evidence</div>
+              <div id="repModalEvidenceGrid" class="d-flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-pup-maroon border-bottom pb-1 mb-2">ICT Coordinator Repair & Maintenance Updates</h6>
+          <div id="repModalLogsContainer"></div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance Log Complete Details Modal (Coordinator Maintenance Logs Tab) -->
   <div class="modal fade" id="maintenanceDetailModal" tabindex="-1" aria-labelledby="maintenanceDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow">
@@ -1017,7 +1110,107 @@
         activatePanel("overviewSection");
       }
 
-      // 4. Clickable Maintenance Log Rows -> Complete Details Modal
+      // Helper to render attachment thumbnails inside modals
+      function renderModalAttachments(attachmentsStr, wrapperEl, gridEl) {
+        gridEl.innerHTML = "";
+        if (attachmentsStr && attachmentsStr.trim() !== "") {
+          const paths = attachmentsStr.split("|").filter(Boolean);
+          paths.forEach((filePath) => {
+            const lower = filePath.toLowerCase();
+            if (lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".webm")) {
+              const video = document.createElement("video");
+              video.src = filePath;
+              video.controls = true;
+              video.className = "evidence-video-thumb";
+              gridEl.appendChild(video);
+            } else {
+              const link = document.createElement("a");
+              link.href = filePath;
+              link.target = "_blank";
+              link.rel = "noopener";
+              const img = document.createElement("img");
+              img.src = filePath;
+              img.alt = "Evidence";
+              img.className = "evidence-img-thumb";
+              link.appendChild(img);
+              gridEl.appendChild(link);
+            }
+          });
+          wrapperEl.classList.remove("d-none");
+        } else {
+          wrapperEl.classList.add("d-none");
+        }
+      }
+
+      // 4A. Clickable Submitted Incident Report Rows -> Complete Details Modal (Professors & Coordinators)
+      const reportModalEl = document.getElementById("reportDetailModal");
+      if (reportModalEl) {
+        const reportModal = new bootstrap.Modal(reportModalEl);
+        const allLogEntries = Array.from(document.querySelectorAll("#hiddenLogsData .log-history-entry"));
+
+        document.querySelectorAll(".clickable-report-row").forEach((row) => {
+          row.addEventListener("click", (e) => {
+            // Ignore clicks inside coordinator update forms, inputs, selects, buttons, or direct media links
+            if (e.target.closest("form, input, select, button, a, video")) {
+              return;
+            }
+
+            const d = row.dataset;
+            document.getElementById("repModalId").textContent = d.reportId || "";
+            document.getElementById("repModalLabPc").textContent = `${d.lab || "N/A"} — ${d.pc || "N/A"}`;
+            document.getElementById("repModalReportedBy").textContent = d.reportedBy || "N/A";
+            document.getElementById("repModalDate").textContent = d.reportDate || "N/A";
+            document.getElementById("repModalProblem").textContent = d.problem || "N/A";
+            document.getElementById("repModalNotes").textContent = d.notes || "None";
+
+            const statusBadge = document.getElementById("repModalStatusBadge");
+            const st = d.status || "Pending";
+            statusBadge.textContent = st;
+            statusBadge.className = "badge " + (
+              st === "Resolved" ? "bg-success" :
+              st === "Under Maintenance" ? "bg-info text-dark" :
+              st === "Damaged" ? "bg-danger" : "bg-warning text-dark"
+            );
+
+            renderModalAttachments(
+              d.attachments,
+              document.getElementById("repModalEvidenceWrapper"),
+              document.getElementById("repModalEvidenceGrid")
+            );
+
+            // Populate matching repair/maintenance logs for this report
+            const logsContainer = document.getElementById("repModalLogsContainer");
+            logsContainer.innerHTML = "";
+            const matchingLogs = allLogEntries.filter((el) => el.dataset.reportNum === d.reportNum);
+
+            if (matchingLogs.length === 0) {
+              const emptyBox = document.createElement("div");
+              emptyBox.className = "detail-box text-muted small";
+              emptyBox.textContent = "No maintenance or repair actions logged by the ICT Coordinator yet.";
+              logsContainer.appendChild(emptyBox);
+            } else {
+              matchingLogs.forEach((logEl) => {
+                const ld = logEl.dataset;
+                const card = document.createElement("div");
+                card.className = "detail-box mb-2";
+                card.innerHTML = `
+                  <div class="d-flex flex-wrap justify-content-between text-muted small mb-1">
+                    <span><strong>Log ${ld.logId}</strong> • Handled by <strong>${ld.coordinator}</strong></span>
+                    <span>${ld.date}</span>
+                  </div>
+                  <div class="mb-1"><span class="text-muted small">Action Taken:</span> <strong>${ld.action}</strong></div>
+                  <div class="small"><span class="text-muted">Resolution Details:</span> ${ld.resolution}</div>
+                `;
+                logsContainer.appendChild(card);
+              });
+            }
+
+            reportModal.show();
+          });
+        });
+      }
+
+      // 4B. Clickable Maintenance Log Rows -> Complete Details Modal (Coordinator)
       const detailModalEl = document.getElementById("maintenanceDetailModal");
       if (detailModalEl) {
         const detailModal = new bootstrap.Modal(detailModalEl);
@@ -1045,37 +1238,11 @@
               st === "Damaged" ? "bg-danger" : "bg-warning text-dark"
             );
 
-            const evidenceWrapper = document.getElementById("modalEvidenceWrapper");
-            const evidenceGrid = document.getElementById("modalEvidenceGrid");
-            evidenceGrid.innerHTML = "";
-
-            if (d.attachments && d.attachments.trim() !== "") {
-              const paths = d.attachments.split("|").filter(Boolean);
-              paths.forEach((filePath) => {
-                const lower = filePath.toLowerCase();
-                if (lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".webm")) {
-                  const video = document.createElement("video");
-                  video.src = filePath;
-                  video.controls = true;
-                  video.className = "evidence-video-thumb";
-                  evidenceGrid.appendChild(video);
-                } else {
-                  const link = document.createElement("a");
-                  link.href = filePath;
-                  link.target = "_blank";
-                  link.rel = "noopener";
-                  const img = document.createElement("img");
-                  img.src = filePath;
-                  img.alt = "Evidence";
-                  img.className = "evidence-img-thumb";
-                  link.appendChild(img);
-                  evidenceGrid.appendChild(link);
-                }
-              });
-              evidenceWrapper.classList.remove("d-none");
-            } else {
-              evidenceWrapper.classList.add("d-none");
-            }
+            renderModalAttachments(
+              d.attachments,
+              document.getElementById("modalEvidenceWrapper"),
+              document.getElementById("modalEvidenceGrid")
+            );
 
             detailModal.show();
           });
