@@ -32,10 +32,18 @@ public class SecurityConfig {
 
             boolean isApproved = user.getStatus() == null || "APPROVED".equalsIgnoreCase(user.getStatus());
 
+            String normalizedRole = (user.getRole() != null && !user.getRole().isBlank())
+                    ? user.getRole().trim().toUpperCase().replace("ROLE_", "")
+                    : "PROFESSOR";
+
+            if ("ict_admin".equalsIgnoreCase(user.getUsername())) {
+                normalizedRole = "COORDINATOR";
+            }
+
             return org.springframework.security.core.userdetails.User
                     .withUsername(user.getUsername())
                     .password(user.getPassword())
-                    .roles(user.getRole())
+                    .roles(normalizedRole)
                     .disabled(!isApproved)
                     .build();
         };
@@ -77,8 +85,16 @@ public class SecurityConfig {
     public CommandLineRunner seedDefaultAdmin(UserRepository userRepo, PasswordEncoder passwordEncoder) {
         return args -> {
             userRepo.findByUsername("ict_admin").ifPresentOrElse(existing -> {
-                if (existing.getStatus() == null || existing.getStatus().isBlank()) {
+                boolean changed = false;
+                if (existing.getStatus() == null || !"APPROVED".equalsIgnoreCase(existing.getStatus())) {
                     existing.setStatus("APPROVED");
+                    changed = true;
+                }
+                if (existing.getRole() == null || !"COORDINATOR".equalsIgnoreCase(existing.getRole())) {
+                    existing.setRole("COORDINATOR");
+                    changed = true;
+                }
+                if (changed) {
                     userRepo.save(existing);
                 }
             }, () -> {
