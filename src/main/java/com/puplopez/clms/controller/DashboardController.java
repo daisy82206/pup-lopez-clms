@@ -262,4 +262,21 @@ public class DashboardController {
         redirectAttributes.addFlashAttribute("success", "Account created for " + fullName + " (" + cleanUsername + ").");
         return "redirect:/dashboard";
     }
+
+    @PostMapping("/coordinator/users/{userId}/delete")
+    public String deleteUser(@PathVariable Integer userId,
+                             Authentication auth,
+                             RedirectAttributes redirectAttributes) {
+        User user = userRepo.findById(userId).orElseThrow();
+
+        if ("ict_admin".equalsIgnoreCase(user.getUsername()) || user.getUsername().equalsIgnoreCase(auth.getName())) {
+            redirectAttributes.addFlashAttribute("error", "Cannot remove the primary ICT Coordinator or your active account.");
+            return "redirect:/dashboard";
+        }
+
+        String deletedName = user.getFullName() + " (" + user.getUsername() + ")";
+        userRepo.delete(user);
+        redirectAttributes.addFlashAttribute("success", "Removed account for " + deletedName + ".");
+        return "redirect:/dashboard";
+    }
 }

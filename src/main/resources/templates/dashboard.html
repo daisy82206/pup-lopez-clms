@@ -724,6 +724,7 @@
                     <th>Username</th>
                     <th>Role</th>
                     <th>Status</th>
+                    <th class="text-end">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -735,6 +736,21 @@
                       <span class="badge" th:classappend="${u.role == 'COORDINATOR' ? 'bg-danger' : 'bg-secondary'}" th:text="${u.role}">PROFESSOR</span>
                     </td>
                     <td><span class="badge bg-success">APPROVED</span></td>
+                    <td class="text-end">
+                      <form
+                        th:if="${u.username != 'ict_admin' and u.username != username}"
+                        th:action="@{'/coordinator/users/' + ${u.userId} + '/delete'}"
+                        method="post"
+                        class="m-0 d-inline"
+                        onsubmit="return confirm('Remove this account? They will no longer be able to log in.');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                          <i class="bi bi-trash me-1"></i>Remove
+                        </button>
+                      </form>
+                      <span
+                        th:if="${u.username == 'ict_admin' or u.username == username}"
+                        class="text-muted small">Protected</span>
+                    </td>
                   </tr>
                 </tbody>
               </table>
