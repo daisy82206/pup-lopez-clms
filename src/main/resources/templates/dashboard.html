@@ -45,6 +45,45 @@
       border-radius: 12px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     }
+    /* Custom Clean PC Combo Dropdown */
+    .pc-combo-wrapper {
+      position: relative;
+    }
+    .pc-combo-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 210px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      z-index: 1050;
+      display: none;
+    }
+    .pc-combo-menu.show {
+      display: block;
+    }
+    .pc-combo-item {
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .pc-combo-item:last-child {
+      border-bottom: none;
+    }
+    .pc-combo-item:hover,
+    .pc-combo-item.active {
+      background-color: #fdf2f2;
+      color: var(--pup-maroon);
+      font-weight: 600;
+    }
     .evidence-video-thumb {
       width: 140px;
       height: 90px;
@@ -203,18 +242,29 @@
               </select>
             </div>
 
+            <!-- Custom Clean Searchable Dropdown + Typing Input -->
             <div class="col-md-4">
               <label for="computerNumber" class="form-label fw-semibold">PC Number</label>
-              <input
-                type="text"
-                id="computerNumber"
-                name="computerNumber"
-                list="pcNumberOptions"
-                class="form-control"
-                placeholder="Select laboratory first..."
-                autocomplete="off"
-                required />
-              <datalist id="pcNumberOptions"></datalist>
+              <div class="pc-combo-wrapper" id="pcComboWrapper">
+                <div class="input-group">
+                  <input
+                    type="text"
+                    id="computerNumber"
+                    name="computerNumber"
+                    class="form-control"
+                    placeholder="Select laboratory first..."
+                    autocomplete="off"
+                    required />
+                  <button
+                    type="button"
+                    id="pcDropdownToggle"
+                    class="btn btn-outline-secondary"
+                    aria-label="Toggle PC list">
+                    <i class="bi bi-chevron-down"></i>
+                  </button>
+                </div>
+                <div id="pcComboMenu" class="pc-combo-menu"></div>
+              </div>
             </div>
 
             <div class="col-md-4">
@@ -274,8 +324,8 @@
         <h5 class="mb-0 fw-bold text-pup-maroon">
           <i class="bi bi-journal-text me-2"></i>Submitted Incident Reports
         </h5>
-        <form th:action="@{/dashboard}" method="get" class="d-flex gap-2">
-          <select name="labId" class="form-select form-select-sm" aria-label="Filter by laboratory">
+        <form id="reportFilterForm" th:action="@{/dashboard}" method="get" class="d-flex gap-2">
+          <select id="reportLabFilter" name="labId" class="form-select form-select-sm" aria-label="Filter by laboratory">
             <option value="">All Laboratories</option>
             <option
               th:each="lab : ${laboratories}"
@@ -289,7 +339,7 @@
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
+          <table class="table table-hover align-middle mb-0" id="submittedReportsTable">
             <thead class="table-light">
               <tr>
                 <th>ID</th>
@@ -303,7 +353,9 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="report : ${reports}">
+              <tr
+                th:each="report : ${reports}"
+                th:attr="data-lab-id=${report.computer != null and report.computer.laboratory != null ? report.computer.laboratory.labId : ''}">
                 <td class="fw-semibold" th:text="'#' + ${report.reportId}">#1</td>
                 <td>
                   <div class="fw-semibold" th:text="${report.computer != null ? report.computer.computerNumber : 'N/A'}">PC-01</div>
@@ -364,8 +416,8 @@
                   </form>
                 </td>
               </tr>
-              <tr th:if="${reports == null or #lists.isEmpty(reports)}">
-                <td colspan="8" class="text-center text-muted py-4">No incident reports found.</td>
+              <tr id="noFilteredReportsRow" th:style="${reports == null or #lists.isEmpty(reports)} ? '' : 'display:none;'">
+                <td colspan="8" class="text-center text-muted py-4">No incident reports found for this laboratory.</td>
               </tr>
             </tbody>
           </table>
@@ -497,48 +549,137 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      // 1. Dynamic PC Number combo box (dropdown + free typing) filtered by selected lab
+      // 1. Clean Custom PC Combo Box (Searchable + Scrollable Dropdown below input)
       const labSelect = document.getElementById("labId");
       const pcInput = document.getElementById("computerNumber");
-      const pcDatalist = document.getElementById("pcNumberOptions");
+      const pcMenu = document.getElementById("pcComboMenu");
+      const pcToggle = document.getElementById("pcDropdownToggle");
+      const pcWrapper = document.getElementById("pcComboWrapper");
 
-      if (labSelect && pcInput && pcDatalist) {
-        const labPcLimits = {
-          "1": 24, // Laboratory 1: PC-01 to PC-24
-          "2": 22, // Laboratory 2: PC-01 to PC-22
-          "3": 27  // Laboratory 3: PC-01 to PC-27
-        };
+      let currentPcList = [];
 
-        function updatePcOptions() {
-          const selectedLabId = labSelect.value;
-          const selectedText = labSelect.options[labSelect.selectedIndex]?.text || "";
-          let count = labPcLimits[selectedLabId] || 0;
-
-          if (!count) {
-            if (selectedText.includes("1")) count = 24;
-            else if (selectedText.includes("2")) count = 22;
-            else if (selectedText.includes("3")) count = 27;
-          }
-
-          pcInput.value = "";
-          pcDatalist.innerHTML = "";
-
-          if (count > 0) {
-            pcInput.placeholder = `Select or type PC-01 to PC-${String(count).padStart(2, "0")}`;
-            for (let i = 1; i <= count; i++) {
-              const opt = document.createElement("option");
-              opt.value = `PC-${String(i).padStart(2, "0")}`;
-              pcDatalist.appendChild(opt);
-            }
-          } else {
-            pcInput.placeholder = "Select laboratory first...";
-          }
-        }
-
-        labSelect.addEventListener("change", updatePcOptions);
+      function getLabPcCount() {
+        if (!labSelect || !labSelect.value) return 0;
+        const limits = { "1": 24, "2": 22, "3": 27 };
+        if (limits[labSelect.value]) return limits[labSelect.value];
+        const label = labSelect.options[labSelect.selectedIndex]?.text || "";
+        if (label.includes("1")) return 24;
+        if (label.includes("2")) return 22;
+        if (label.includes("3")) return 27;
+        return 0;
       }
 
-      // 2. Multiple picture/video evidence preview & removal
+      function buildPcList() {
+        const count = getLabPcCount();
+        currentPcList = [];
+        for (let i = 1; i <= count; i++) {
+          currentPcList.push(`PC-${String(i).padStart(2, "0")}`);
+        }
+        pcInput.value = "";
+        pcInput.placeholder = count > 0
+          ? `Select or type (PC-01 to PC-${String(count).padStart(2, "0")})`
+          : "Select laboratory first...";
+        renderPcDropdown("");
+      }
+
+      function renderPcDropdown(filterText) {
+        if (!pcMenu) return;
+        pcMenu.innerHTML = "";
+        if (currentPcList.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "px-3 py-2 text-muted small";
+          empty.textContent = "Please select a Computer Laboratory first.";
+          pcMenu.appendChild(empty);
+          return;
+        }
+
+        const query = filterText.trim().toLowerCase();
+        const matches = currentPcList.filter((pc) => pc.toLowerCase().includes(query));
+
+        if (matches.length === 0) {
+          const none = document.createElement("div");
+          none.className = "px-3 py-2 text-muted small";
+          none.textContent = "No matching PC number.";
+          pcMenu.appendChild(none);
+          return;
+        }
+
+        matches.forEach((pc) => {
+          const item = document.createElement("div");
+          item.className = "pc-combo-item" + (pcInput.value.toUpperCase() === pc ? " active" : "");
+          item.innerHTML = `<span>${pc}</span><small class="text-muted">Unit</small>`;
+          item.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            pcInput.value = pc;
+            pcMenu.classList.remove("show");
+          });
+          pcMenu.appendChild(item);
+        });
+      }
+
+      if (labSelect && pcInput && pcMenu) {
+        labSelect.addEventListener("change", () => {
+          buildPcList();
+          pcMenu.classList.add("show");
+          pcInput.focus();
+        });
+
+        pcInput.addEventListener("focus", () => {
+          renderPcDropdown(pcInput.value);
+          pcMenu.classList.add("show");
+        });
+
+        pcInput.addEventListener("input", () => {
+          renderPcDropdown(pcInput.value);
+          pcMenu.classList.add("show");
+        });
+
+        pcToggle.addEventListener("click", () => {
+          if (pcMenu.classList.contains("show")) {
+            pcMenu.classList.remove("show");
+          } else {
+            renderPcDropdown("");
+            pcMenu.classList.add("show");
+            pcInput.focus();
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (pcWrapper && !pcWrapper.contains(e.target)) {
+            pcMenu.classList.remove("show");
+          }
+        });
+      }
+
+      // 2. Instant Submitted Reports Laboratory Filter (Client-side + Auto-Submit)
+      const reportLabFilter = document.getElementById("reportLabFilter");
+      const reportsTable = document.getElementById("submittedReportsTable");
+      const noFilteredRow = document.getElementById("noFilteredReportsRow");
+
+      function applyReportTableFilter() {
+        if (!reportLabFilter || !reportsTable) return;
+        const selectedLab = reportLabFilter.value;
+        const rows = reportsTable.querySelectorAll("tbody tr[data-lab-id]");
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const rowLab = row.getAttribute("data-lab-id");
+          const show = !selectedLab || rowLab === selectedLab;
+          row.style.display = show ? "" : "none";
+          if (show) visibleCount++;
+        });
+
+        if (noFilteredRow) {
+          noFilteredRow.style.display = visibleCount === 0 ? "" : "none";
+        }
+      }
+
+      if (reportLabFilter) {
+        applyReportTableFilter();
+        reportLabFilter.addEventListener("change", applyReportTableFilter);
+      }
+
+      // 3. Multiple Picture/Video Evidence Preview & Removal
       const fileInput = document.getElementById("attachmentsInput");
       const addMoreBtn = document.getElementById("addMoreEvidenceBtn");
       const previewGrid = document.getElementById("evidencePreviewGrid");

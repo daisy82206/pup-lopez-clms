@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +35,8 @@ import com.puplopez.clms.repository.UserRepository;
 
 @Controller
 public class DashboardController {
+
+    private static final ZoneId PH_ZONE = ZoneId.of("Asia/Manila");
 
     private final LaboratoryRepository labRepo;
     private final ComputerRepository computerRepo;
@@ -98,6 +102,7 @@ public class DashboardController {
                             Model model) {
         model.addAttribute("username", auth.getName());
         model.addAttribute("laboratories", labRepo.findAll());
+        model.addAttribute("computers", computerRepo.findAll());
         model.addAttribute("selectedLabId", labId);
 
         model.addAttribute("totalCount", computerRepo.count());
@@ -141,6 +146,7 @@ public class DashboardController {
         report.setProblemDescription(problemDescription.trim());
         report.setNotes(notes != null && !notes.isBlank() ? notes.trim() : null);
         report.setStatus("Pending");
+        report.setReportDate(LocalDateTime.now(PH_ZONE));
 
         List<String> savedPaths = new ArrayList<>();
         List<String> savedTypes = new ArrayList<>();
@@ -200,6 +206,7 @@ public class DashboardController {
         log.setCoordinatorName(auth.getName());
         log.setActionTaken(actionTaken.trim());
         log.setResolutionDetails(resolutionDetails != null ? resolutionDetails.trim() : null);
+        log.setMaintenanceDate(LocalDateTime.now(PH_ZONE));
         logRepo.save(log);
 
         redirectAttributes.addFlashAttribute("success", "Updated Report #" + reportId + " to '" + newStatus + "' and recorded maintenance log.");
