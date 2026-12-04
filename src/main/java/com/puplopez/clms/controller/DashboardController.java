@@ -109,6 +109,7 @@ public class DashboardController {
                             Authentication auth,
                             Model model) {
         model.addAttribute("username", auth.getName());
+        userRepo.findByUsername(auth.getName()).ifPresent(u -> model.addAttribute("currentUser", u));
 
         boolean isCoordinator = auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_COORDINATOR"))
@@ -139,6 +140,32 @@ public class DashboardController {
         model.addAttribute("pendingUsers", userRepo.findByStatusOrderByUserIdDesc("PENDING"));
         model.addAttribute("users", userRepo.findByStatusOrderByUserIdDesc("APPROVED"));
         return "dashboard";
+    }
+
+    @PostMapping("/coordinator/labs/{labId}/toggle-status")
+    public String toggleLabStatus(@PathVariable Integer labId, RedirectAttributes redirectAttributes) {
+        Laboratory lab = labRepo.findById(labId).orElseThrow();
+        String nextStatus = "Under Maintenance".equalsIgnoreCase(lab.getStatus())
+                ? "Operational"
+                : "Under Maintenance";
+        lab.setStatus(nextStatus);
+        labRepo.save(lab);
+
+        redirectAttributes.addFlashAttribute("success", lab.getLabName() + " status set to '" + nextStatus + "'.");
+        return "redirect:/dashboard";
+    }
+
+    @PostMapping("/coordinator/computers/{computerId}/status")
+    public String updateComputerStatus(@PathVariable Integer computerId,
+                                       @RequestParam String status,
+                                       RedirectAttributes redirectAttributes) {
+        Computer computer = computerRepo.findById(computerId).orElseThrow();
+        computer.setStatus(status.trim());
+        computerRepo.save(computer);
+
+        redirectAttributes.addFlashAttribute("success",
+                computer.getComputerNumber() + " (" + computer.getLaboratory().getLabName() + ") updated to '" + status + "'.");
+        return "redirect:/dashboard";
     }
 
     @PostMapping("/reports/submit")

@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "computers")
 public class Computer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer computerId;
@@ -26,12 +27,35 @@ public class Computer {
     @Column(length = 30)
     private String status = "Working";
 
-    public Integer getComputerId() { return computerId; }
-    public void setComputerId(Integer computerId) { this.computerId = computerId; }
-    public Laboratory getLaboratory() { return laboratory; }
-    public void setLaboratory(Laboratory laboratory) { this.laboratory = laboratory; }
-    public String getComputerNumber() { return computerNumber; }
-    public void setComputerNumber(String computerNumber) { this.computerNumber = computerNumber; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public Integer getComputerId() {
+        return computerId;
+    }
+
+    public void setComputerId(Integer computerId) {
+        this.computerId = computerId;
+    }
+
+    public Laboratory getLaboratory() {
+        return laboratory;
+    }
+
+    public void setLaboratory(Laboratory laboratory) {
+        this.laboratory = laboratory;
+    }
+
+    public String getComputerNumber() {
+        return computerNumber;
+    }
+
+    public void setComputerNumber(String computerNumber) {
+        this.computerNumber = computerNumber;
+    }
+
+    public String getStatus() {
+        return (status == null || status.isBlank()) ? "Working" : status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 }
