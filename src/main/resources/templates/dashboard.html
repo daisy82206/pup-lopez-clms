@@ -279,7 +279,7 @@
     }
     .seat-map-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
       gap: 14px 12px;
     }
     .chair-tile {
@@ -292,25 +292,23 @@
       align-items: center;
       cursor: pointer;
       outline: none;
-      transition: transform 0.16s ease, filter 0.16s ease;
+      transition: transform 0.14s ease;
     }
-    .chair-tile:hover,
-    .chair-tile:focus-visible {
-      transform: translateY(-4px);
+    .chair-tile:active {
+      transform: scale(0.97);
     }
     .chair-tile:focus-visible {
       box-shadow: 0 0 0 2px var(--pup-gold);
     }
     .chair-head {
-      width: 40px;
+      width: 42px;
       height: 7px;
       border-radius: 6px 6px 2px 2px;
       margin-bottom: 3px;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .chair-seat {
-      width: 66px;
-      height: 50px;
+      width: 72px;
+      height: 52px;
       border-radius: 11px;
       display: flex;
       flex-direction: column;
@@ -320,51 +318,43 @@
       border: 1.5px solid transparent;
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
     .chair-pc-name {
-      font-size: 0.73rem;
-      line-height: 1.1;
+      font-size: 0.74rem;
+      line-height: 1.15;
       letter-spacing: 0.02em;
-      opacity: 0;
-      max-height: 0;
-      overflow: hidden;
-      transition: opacity 0.16s ease, max-height 0.16s ease;
-    }
-    .chair-tile:hover .chair-pc-name,
-    .chair-tile:focus-visible .chair-pc-name {
-      opacity: 1;
-      max-height: 16px;
-    }
-    @media (max-width: 767.98px) {
-      .chair-pc-name {
-        opacity: 1;
-        max-height: 16px;
-      }
     }
     .chair-pc-status {
-      font-size: 0.58rem;
-      letter-spacing: 0.06em;
-      margin-top: 2px;
-      opacity: 0.95;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.56rem;
+      letter-spacing: 0.05em;
+      margin-top: 3px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .chair-indicator-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      display: inline-block;
     }
 
-    /* Aesthetic Seat Color Themes */
+    /* Aesthetic Seat Color Themes (Static — No Hover Shift) */
     .chair-working .chair-head {
       background: linear-gradient(90deg, #34d399, #10b981);
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
     }
     .chair-working .chair-seat {
-      background: linear-gradient(165deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.34) 100%);
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.36) 100%);
       border-color: rgba(52, 211, 153, 0.55);
       color: #d1fae5;
       box-shadow: 0 7px 16px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    .chair-working:hover .chair-seat,
-    .chair-working:focus-visible .chair-seat {
-      background: linear-gradient(165deg, rgba(16, 185, 129, 0.34) 0%, rgba(5, 150, 105, 0.38) 100%);
-      border-color: #6ee7b7;
-      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    .chair-working .chair-indicator-dot {
+      background: #4ade80;
     }
 
     .chair-maintenance .chair-head {
@@ -377,10 +367,12 @@
       color: #1e1b18;
       box-shadow: 0 8px 20px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
-    .chair-maintenance:hover .chair-seat,
-    .chair-maintenance:focus-visible .chair-seat {
-      filter: brightness(1.06);
-      box-shadow: 0 11px 24px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    .chair-maintenance .chair-pc-status {
+      background: rgba(255, 255, 255, 0.35);
+      color: #111827;
+    }
+    .chair-maintenance .chair-indicator-dot {
+      background: #92400e;
     }
 
     .chair-offline .chair-head {
@@ -388,16 +380,13 @@
       box-shadow: 0 0 11px rgba(244, 63, 94, 0.55);
     }
     .chair-offline .chair-seat {
-      background: linear-gradient(165deg, rgba(244, 63, 94, 0.24) 0%, rgba(127, 29, 29, 0.38) 100%);
+      background: linear-gradient(165deg, rgba(244, 63, 94, 0.24) 0%, rgba(127, 29, 29, 0.40) 100%);
       border-color: rgba(251, 113, 133, 0.6);
       color: #ffe4e6;
       box-shadow: 0 7px 16px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    .chair-offline:hover .chair-seat,
-    .chair-offline:focus-visible .chair-seat {
-      background: linear-gradient(165deg, rgba(244, 63, 94, 0.36) 0%, rgba(153, 27, 27, 0.44) 100%);
-      border-color: #fda4af;
-      box-shadow: 0 10px 20px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    .chair-offline .chair-indicator-dot {
+      background: #fda4af;
     }
 
     .floor-summary-strip {
@@ -657,13 +646,13 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
 
-      <!-- 1. Overview Section (Floor Map First on Login) -->
+      <!-- 1. Overview Section (Report-Driven Floor Map) -->
       <div class="dashboard-panel active" id="overviewSection">
 
         <div class="floor-map-card mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <span class="floor-eyebrow">Live Control Center</span>
+              <span class="floor-eyebrow">Report-Based Overview</span>
               <h5 class="mb-0 fw-bold text-white">Laboratory Floor & PC Seat Map</h5>
             </div>
 
@@ -691,6 +680,7 @@
           <!-- Per-Lab Seat Panels -->
           <div th:each="lab, iter : ${laboratories}"
                th:id="'floor-panel-' + ${lab.labId}"
+               th:attr="data-lab-panel-id=${lab.labId}"
                th:style="${iter.index == 0} ? '' : 'display:none;'">
 
             <div class="lab-status-banner">
@@ -716,43 +706,46 @@
 
             <div class="seat-map-grid">
               <div tabindex="0"
-                   class="chair-tile"
+                   class="chair-tile chair-working"
                    th:each="pc : ${lab.computers}"
-                   th:classappend="${pc.status == 'Under Maintenance'} ? ' chair-maintenance' : (${pc.status != 'Working'} ? ' chair-offline' : ' chair-working')"
-                   th:attr="data-pc-id=${pc.computerId}, data-pc-num=${pc.computerNumber}, data-pc-status=${pc.status}, data-lab-name=${lab.labName}, data-can-edit=${isCoordinator}, aria-label=${pc.computerNumber + ' - ' + pc.status}"
-                   onclick="openChairStatusModal(this)"
-                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChairStatusModal(this);}">
+                   th:attr="
+                     data-lab-id=${lab.labId},
+                     data-pc-id=${pc.computerId},
+                     data-pc-num=${pc.computerNumber},
+                     data-fallback-status=${pc.status ?: 'Working'},
+                     data-lab-name=${lab.labName},
+                     aria-label=${pc.computerNumber + ' in ' + lab.labName}"
+                   onclick="openChairBasicInfoModal(this)"
+                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChairBasicInfoModal(this);}">
                 <span class="chair-head"></span>
                 <span class="chair-seat">
                   <span class="chair-pc-name" th:text="${pc.computerNumber}">PC-01</span>
-                  <span class="chair-pc-status"
-                        th:text="${pc.status == 'Under Maintenance'} ? 'MAINT' : (${pc.status != 'Working'} ? 'ALERT' : 'OK')">OK</span>
+                  <span class="chair-pc-status">
+                    <span class="chair-indicator-dot"></span>
+                    <span class="chair-status-label">OK</span>
+                  </span>
                 </span>
               </div>
             </div>
 
-            <!-- Per-Lab Bottom Summary Strip -->
-            <div class="floor-summary-strip"
-                 th:with="
-                   labPcs=${lab.computers},
-                   labTotal=${labPcs != null ? #lists.size(labPcs) : 0},
-                   labMaint=${labPcs != null ? #lists.size(labPcs.?[status == 'Under Maintenance']) : 0},
-                   labWorking=${labPcs != null ? #lists.size(labPcs.?[status == 'Working']) : 0},
-                   labPendingDamaged=${labTotal - labWorking - labMaint}">
+            <!-- Per-Lab Bottom Summary Strip (Populated From Report-Driven Seat States) -->
+            <div class="floor-summary-strip" th:id="'floor-summary-' + ${lab.labId}">
               <div class="floor-summary-box">
-                <div class="floor-summary-value text-white" th:text="${labTotal}">0</div>
+                <div class="floor-summary-value text-white"
+                     data-summary="total"
+                     th:text="${lab.computers != null ? #lists.size(lab.computers) : 0}">0</div>
                 <div class="floor-summary-label">Total PCs</div>
               </div>
               <div class="floor-summary-box">
-                <div class="floor-summary-value text-success" th:text="${labWorking}">0</div>
+                <div class="floor-summary-value text-success" data-summary="working">0</div>
                 <div class="floor-summary-label">Working</div>
               </div>
               <div class="floor-summary-box">
-                <div class="floor-summary-value text-warning" th:text="${labMaint}">0</div>
+                <div class="floor-summary-value text-warning" data-summary="maintenance">0</div>
                 <div class="floor-summary-label">Under Maintenance</div>
               </div>
               <div class="floor-summary-box">
-                <div class="floor-summary-value text-danger" th:text="${labPendingDamaged}">0</div>
+                <div class="floor-summary-value text-danger" data-summary="alert">0</div>
                 <div class="floor-summary-label">Pending / Damaged</div>
               </div>
             </div>
@@ -1059,6 +1052,7 @@
                     class="clickable-report-row"
                     th:attr="
                       data-lab-id=${report.computer != null and report.computer.laboratory != null ? report.computer.laboratory.labId : ''},
+                      data-pc-num=${report.computer != null ? report.computer.computerNumber : ''},
                       data-report-num=${report.reportId},
                       data-report-id=${'#' + report.reportId},
                       data-pc=${report.computer != null ? report.computer.computerNumber : 'N/A'},
@@ -1344,33 +1338,43 @@
     </div>
   </div>
 
-  <!-- Coordinator PC Chair Status Modal -->
-  <div class="modal fade" id="chairStatusModal" tabindex="-1" aria-labelledby="chairStatusModalLabel" aria-hidden="true">
+  <!-- Basic Workstation Info Modal (Read-Only Overview) -->
+  <div class="modal fade" id="chairBasicInfoModal" tabindex="-1" aria-labelledby="chairBasicInfoModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow">
         <div class="modal-header text-white modal-header-maroon">
-          <h5 class="modal-title fw-bold" id="chairStatusModalLabel">
-            <i class="bi bi-pc-display me-2 modal-icon-gold"></i><span id="chairModalTitle">PC-01</span>
+          <h5 class="modal-title fw-bold" id="chairBasicInfoModalLabel">
+            <i class="bi bi-pc-display me-2 modal-icon-gold"></i><span id="basicPcTitle">PC-01</span>
           </h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form id="chairStatusForm" method="post">
-          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-          <div class="modal-body">
-            <p class="text-muted small mb-2" id="chairModalSubtitle">Laboratory 1</p>
-            <label for="chairStatusSelect" class="form-label fw-semibold">Update Workstation Status</label>
-            <select id="chairStatusSelect" name="status" class="form-select">
-              <option value="Working">Working</option>
-              <option value="Under Maintenance">Under Maintenance</option>
-              <option value="Pending">Pending</option>
-              <option value="Damaged">Damaged</option>
-            </select>
+        <div class="modal-body">
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Laboratory</div>
+                <div class="fw-bold text-dark" id="basicPcLab">—</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="detail-box h-100">
+                <div class="text-muted small">Status</div>
+                <div class="mt-1"><span id="basicPcStatusBadge" class="badge bg-success">Working</span></div>
+              </div>
+            </div>
           </div>
-          <div class="modal-footer bg-light">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-pup">Save Status</button>
+          <div class="detail-box mb-2">
+            <div class="text-muted small">Latest Report Issue</div>
+            <div class="fw-semibold text-dark" id="basicPcIssue">No incident reports</div>
           </div>
-        </form>
+          <div class="detail-box">
+            <div class="text-muted small">Last Report Date</div>
+            <div class="small text-dark" id="basicPcDate">—</div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1537,23 +1541,135 @@
       });
     }
 
-    function openChairStatusModal(btn) {
-      if (btn.getAttribute("data-can-edit") !== "true") return;
-      const pcId = btn.getAttribute("data-pc-id");
-      const pcNum = btn.getAttribute("data-pc-num");
-      const pcStatus = btn.getAttribute("data-pc-status");
-      const labName = btn.getAttribute("data-lab-name");
+    function normalizePcKey(pcNum) {
+      return (pcNum || "").trim().toUpperCase();
+    }
 
-      document.getElementById("chairModalTitle").textContent = `${pcNum} Status`;
-      document.getElementById("chairModalSubtitle").textContent = `${labName} (Current: ${pcStatus})`;
-      document.getElementById("chairStatusSelect").value = pcStatus;
-      document.getElementById("chairStatusForm").action = `/coordinator/computers/${pcId}/status`;
+    function mapReportStatusToSeatState(reportStatus) {
+      const s = (reportStatus || "").trim();
+      if (s === "Resolved") {
+        return {
+          themeClass: "chair-working",
+          indicatorText: "OK",
+          displayStatus: "Working",
+          badgeClass: "bg-success",
+          bucket: "working"
+        };
+      }
+      if (s === "Under Maintenance") {
+        return {
+          themeClass: "chair-maintenance",
+          indicatorText: "MAINT",
+          displayStatus: "Under Maintenance",
+          badgeClass: "bg-warning text-dark",
+          bucket: "maintenance"
+        };
+      }
+      return {
+        themeClass: "chair-offline",
+        indicatorText: "ALERT",
+        displayStatus: s || "Pending",
+        badgeClass: "bg-danger",
+        bucket: "alert"
+      };
+    }
 
-      const modal = new bootstrap.Modal(document.getElementById("chairStatusModal"));
+    function buildLatestReportMapByLabAndPc() {
+      const latestMap = new Map();
+      document.querySelectorAll("#submittedReportsTable tbody tr.clickable-report-row").forEach((row) => {
+        const labId = (row.dataset.labId || "").trim();
+        const pcKey = normalizePcKey(row.dataset.pcNum);
+        if (!labId || !pcKey) return;
+
+        const reportNum = parseInt(row.dataset.reportNum || "0", 10) || 0;
+        const key = `${labId}::${pcKey}`;
+        const existing = latestMap.get(key);
+
+        // First matching row in Thymeleaf order is newest (or highest reportNum)
+        if (!existing || reportNum > existing.reportNum) {
+          latestMap.set(key, {
+            reportNum,
+            status: row.dataset.status || "Pending",
+            problem: row.dataset.problem || "No description",
+            date: row.dataset.reportDate || "—"
+          });
+        }
+      });
+      return latestMap;
+    }
+
+    function refreshReportDrivenSeatMap() {
+      const latestReports = buildLatestReportMapByLabAndPc();
+
+      document.querySelectorAll("[data-lab-panel-id]").forEach((panel) => {
+        const labId = (panel.getAttribute("data-lab-panel-id") || "").trim();
+        let workingCount = 0;
+        let maintCount = 0;
+        let alertCount = 0;
+
+        panel.querySelectorAll(".chair-tile").forEach((tile) => {
+          const pcKey = normalizePcKey(tile.getAttribute("data-pc-num"));
+          const fallbackStatus = tile.getAttribute("data-fallback-status") || "Working";
+          const report = latestReports.get(`${labId}::${pcKey}`);
+
+          const effectiveStatus = report ? report.status : fallbackStatus;
+          const state = mapReportStatusToSeatState(effectiveStatus);
+
+          tile.classList.remove("chair-working", "chair-maintenance", "chair-offline");
+          tile.classList.add(state.themeClass);
+
+          const labelEl = tile.querySelector(".chair-status-label");
+          if (labelEl) {
+            labelEl.textContent = state.indicatorText;
+          }
+
+          tile.dataset.resolvedStatus = state.displayStatus;
+          tile.dataset.resolvedBadge = state.badgeClass;
+          tile.dataset.latestIssue = report ? report.problem : "No incident reports";
+          tile.dataset.latestDate = report ? report.date : "—";
+
+          if (state.bucket === "working") workingCount++;
+          else if (state.bucket === "maintenance") maintCount++;
+          else alertCount++;
+        });
+
+        const summaryEl = document.getElementById(`floor-summary-${labId}`);
+        if (summaryEl) {
+          const wEl = summaryEl.querySelector('[data-summary="working"]');
+          const mEl = summaryEl.querySelector('[data-summary="maintenance"]');
+          const aEl = summaryEl.querySelector('[data-summary="alert"]');
+          if (wEl) wEl.textContent = String(workingCount);
+          if (mEl) mEl.textContent = String(maintCount);
+          if (aEl) aEl.textContent = String(alertCount);
+        }
+      });
+    }
+
+    function openChairBasicInfoModal(tile) {
+      const pcNum = tile.getAttribute("data-pc-num") || "PC";
+      const labName = tile.getAttribute("data-lab-name") || "Laboratory";
+      const statusText = tile.dataset.resolvedStatus || "Working";
+      const badgeClass = tile.dataset.resolvedBadge || "bg-success";
+      const issueText = tile.dataset.latestIssue || "No incident reports";
+      const dateText = tile.dataset.latestDate || "—";
+
+      document.getElementById("basicPcTitle").textContent = `${pcNum} — Overview`;
+      document.getElementById("basicPcLab").textContent = labName;
+
+      const badgeEl = document.getElementById("basicPcStatusBadge");
+      badgeEl.textContent = statusText;
+      badgeEl.className = `badge ${badgeClass}`;
+
+      document.getElementById("basicPcIssue").textContent = issueText;
+      document.getElementById("basicPcDate").textContent = dateText;
+
+      const modal = new bootstrap.Modal(document.getElementById("chairBasicInfoModal"));
       modal.show();
     }
 
     document.addEventListener("DOMContentLoaded", function () {
+      refreshReportDrivenSeatMap();
+
       // 1. Collapsible Sidebar with Left/Right Arrow Toggle
       const sidebar = document.getElementById("appSidebar");
       const backdrop = document.getElementById("sidebarBackdrop");
