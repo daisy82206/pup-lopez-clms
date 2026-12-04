@@ -8,7 +8,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.puplopez.clms.model.Computer;
 import com.puplopez.clms.model.LabSchedule;
@@ -22,8 +21,15 @@ import com.puplopez.clms.repository.UserRepository;
 @Configuration
 public class LabDataSeeder {
 
-    private record SeedAccount(String fullName, String username, String role, String employmentType) {}
-    private record SeedSchedule(String labName, String username, String courseSubject, String section, String dayOfWeek, String startTime, String endTime) {}
+    private record SeedSchedule(
+            String labName,
+            String username,
+            String courseSubject,
+            String section,
+            String dayOfWeek,
+            String startTime,
+            String endTime
+    ) {}
 
     @Bean
     @Order(1)
@@ -67,42 +73,6 @@ public class LabDataSeeder {
 
     @Bean
     @Order(2)
-    public CommandLineRunner seedFacultyAndCoordinatorUsers(UserRepository userRepo, PasswordEncoder passwordEncoder) {
-        return args -> {
-            String defaultPassword = passwordEncoder.encode("Changeme123!");
-
-            List<SeedAccount> accounts = List.of(
-                new SeedAccount("Icon O. Obmerga", "ioobmerga", "PROFESSOR", "FULL_TIME"),
-                new SeedAccount("Mark Vence V. Dungca", "mvdungca", "PROFESSOR", "FULL_TIME"),
-                new SeedAccount("Lynel P. Tabien", "lptabien", "PROFESSOR", "FULL_TIME"),
-                new SeedAccount("Rosario D. Anulao", "rdanulao", "PROFESSOR", "PART_TIME"),
-                new SeedAccount("Mario S. Enteria", "msenteria", "PROFESSOR", "PART_TIME"),
-                new SeedAccount("Jan Jamer S. Inoy", "jjsinoy", "PROFESSOR", "PART_TIME"),
-                new SeedAccount("Tito Loreto", "tloreto", "PROFESSOR", "FULL_TIME")
-            );
-
-            for (SeedAccount acc : accounts) {
-                userRepo.findByUsername(acc.username()).ifPresentOrElse(existing -> {
-                    if (existing.getEmploymentType() == null || existing.getEmploymentType().isBlank()) {
-                        existing.setEmploymentType(acc.employmentType());
-                        userRepo.save(existing);
-                    }
-                }, () -> {
-                    User user = new User();
-                    user.setFullName(acc.fullName());
-                    user.setUsername(acc.username());
-                    user.setPassword(defaultPassword);
-                    user.setRole(acc.role());
-                    user.setStatus("APPROVED");
-                    user.setEmploymentType(acc.employmentType());
-                    userRepo.save(user);
-                });
-            }
-        };
-    }
-
-    @Bean
-    @Order(3)
     public CommandLineRunner seedInitialLabSchedules(
             LabScheduleRepository scheduleRepo,
             LaboratoryRepository labRepo,
@@ -112,17 +82,23 @@ public class LabDataSeeder {
                 return;
             }
 
-            List<SeedSchedule> samples = List.of(
-                new SeedSchedule("Laboratory 1", "ioobmerga", "COMP 009 - Object Oriented Programming", "BSIT 2-1", "Monday", "08:00 AM", "11:00 AM"),
-                new SeedSchedule("Laboratory 2", "mvdungca", "COMP 015 - Information Management", "BSIT 2-2", "Tuesday", "01:00 PM", "04:00 PM"),
-                new SeedSchedule("Laboratory 3", "lptabien", "COMP 017 - Multimedia", "BSIT 3-1", "Wednesday", "09:00 AM", "12:00 PM"),
-                new SeedSchedule("Laboratory 1", "rdanulao", "COMP 006 - Data Structures and Algorithms", "BSIT 2-1", "Thursday", "02:00 PM", "05:00 PM"),
-                new SeedSchedule("Laboratory 2", "msenteria", "COMP 012 - Network Administration", "BSIT 3-2", "Friday", "08:00 AM", "11:00 AM"),
-                new SeedSchedule("Laboratory 3", "jjsinoy", "COMP 014 - Web Development", "BSIT 2-2", "Saturday", "09:00 AM", "12:00 PM"),
-                new SeedSchedule("Laboratory 1", "tloreto", "COMP 019 - Capstone Project 1", "BSIT 4-1", "Saturday", "01:00 PM", "04:00 PM")
+            String defaultSection = "BSIT";
+
+            List<SeedSchedule> schedules = List.of(
+                // WEDNESDAY
+                new SeedSchedule("Laboratory 1", "jjsinoy", "Applications Development", defaultSection, "Wednesday", "07:30 AM", "12:30 PM"),
+                new SeedSchedule("Laboratory 3", "tloreto", "Multimedia", defaultSection, "Wednesday", "01:00 PM", "06:00 PM"),
+                new SeedSchedule("Laboratory 2", "rdanulao", "Database Administration", defaultSection, "Wednesday", "06:00 PM", "09:00 PM"),
+
+                // FRIDAY
+                new SeedSchedule("Laboratory 1", "jjsinoy", "Mobile Application", defaultSection, "Friday", "07:30 AM", "12:30 PM"),
+                new SeedSchedule("Laboratory 2", "ioobmerga", "Fundamentals of Research", defaultSection, "Friday", "04:30 PM", "07:30 PM"),
+
+                // SATURDAY
+                new SeedSchedule("Laboratory 2", "rdanulao", "Database Administration", defaultSection, "Saturday", "07:00 PM", "09:00 PM")
             );
 
-            for (SeedSchedule s : samples) {
+            for (SeedSchedule s : schedules) {
                 Laboratory lab = labRepo.findAll().stream()
                         .filter(l -> l.getLabName() != null && l.getLabName().equalsIgnoreCase(s.labName()))
                         .findFirst()
