@@ -649,7 +649,7 @@
       <!-- 1. Overview Section (Report-Only Floor Map) -->
       <div class="dashboard-panel active" id="overviewSection">
 
-        <div class="floor-map-card mb-4">
+        <div class="floor-map-card">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <span class="floor-eyebrow">Report-Based Overview</span>
@@ -737,31 +737,6 @@
                 <div class="floor-summary-value text-danger" data-summary="alert">0</div>
                 <div class="floor-summary-label">Pending / Damaged</div>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card section-card">
-          <div class="card-header bg-white py-3 border-bottom">
-            <h5 class="mb-0 fw-bold text-pup-maroon">
-              <i class="bi bi-building me-2"></i>Laboratory Inventory Summary
-            </h5>
-          </div>
-          <div class="card-body">
-            <p class="text-muted mb-3">Select a section from the sidebar to view laboratory class schedules, log a computer incident, inspect submitted reports, or manage faculty accounts.</p>
-            <div class="d-flex flex-wrap gap-2">
-              <button type="button" class="btn btn-pup quick-nav-btn" data-target="labSchedulesSection">
-                <i class="bi bi-calendar3 me-1"></i>View Lab Class Schedules
-              </button>
-              <button type="button" class="btn btn-outline-danger quick-nav-btn" data-target="reportSection">
-                <i class="bi bi-exclamation-octagon me-1"></i>Report Computer Incident
-              </button>
-              <button type="button" class="btn btn-outline-secondary quick-nav-btn" data-target="reportsListSection">
-                <i class="bi bi-journal-text me-1"></i>View Incident Reports
-              </button>
-              <button th:if="${isCoordinator}" type="button" class="btn btn-outline-warning text-dark quick-nav-btn" data-target="accountRequestsSection">
-                <i class="bi bi-person-check me-1"></i>Review Access Requests
-              </button>
             </div>
           </div>
         </div>
@@ -1599,7 +1574,6 @@
           const pcKey = normalizePcKey(tile.getAttribute("data-pc-num"));
           const report = latestReports.get(`${labId}::${pcKey}`);
 
-          // Strictly based on incident reports: no report means Working (OK)
           const state = report
             ? mapReportStatusToSeatState(report.status)
             : mapReportStatusToSeatState("Resolved");
@@ -1665,7 +1639,6 @@
       const collapseBtn = document.getElementById("collapseSidebarBtn");
       const expandBtn = document.getElementById("expandSidebarBtn");
       const sidebarLinks = document.querySelectorAll(".sidebar-link");
-      const quickNavBtns = document.querySelectorAll(".quick-nav-btn");
       const panels = document.querySelectorAll(".dashboard-panel");
       const topbarTitle = document.getElementById("topbarSectionTitle");
 
@@ -1786,13 +1759,6 @@
       sidebarLinks.forEach((link) => {
         link.addEventListener("click", () => {
           const targetId = link.getAttribute("data-target");
-          activatePanel(targetId);
-        });
-      });
-
-      quickNavBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.getAttribute("data-target");
           activatePanel(targetId);
         });
       });
