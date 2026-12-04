@@ -646,7 +646,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
 
-      <!-- 1. Overview Section (Report-Driven Floor Map) -->
+      <!-- 1. Overview Section (Report-Only Floor Map) -->
       <div class="dashboard-panel active" id="overviewSection">
 
         <div class="floor-map-card mb-4">
@@ -712,7 +712,6 @@
                      data-lab-id=${lab.labId},
                      data-pc-id=${pc.computerId},
                      data-pc-num=${pc.computerNumber},
-                     data-fallback-status=${pc.status ?: 'Working'},
                      data-lab-name=${lab.labName},
                      aria-label=${pc.computerNumber + ' in ' + lab.labName}"
                    onclick="openChairBasicInfoModal(this)"
@@ -728,7 +727,7 @@
               </div>
             </div>
 
-            <!-- Per-Lab Bottom Summary Strip (Populated From Report-Driven Seat States) -->
+            <!-- Per-Lab Bottom Summary Strip (Populated Strictly From Incident Reports) -->
             <div class="floor-summary-strip" th:id="'floor-summary-' + ${lab.labId}">
               <div class="floor-summary-box">
                 <div class="floor-summary-value text-white"
@@ -1585,7 +1584,6 @@
         const key = `${labId}::${pcKey}`;
         const existing = latestMap.get(key);
 
-        // First matching row in Thymeleaf order is newest (or highest reportNum)
         if (!existing || reportNum > existing.reportNum) {
           latestMap.set(key, {
             reportNum,
@@ -1609,11 +1607,12 @@
 
         panel.querySelectorAll(".chair-tile").forEach((tile) => {
           const pcKey = normalizePcKey(tile.getAttribute("data-pc-num"));
-          const fallbackStatus = tile.getAttribute("data-fallback-status") || "Working";
           const report = latestReports.get(`${labId}::${pcKey}`);
 
-          const effectiveStatus = report ? report.status : fallbackStatus;
-          const state = mapReportStatusToSeatState(effectiveStatus);
+          // Strictly based on incident reports: no report means Working (OK)
+          const state = report
+            ? mapReportStatusToSeatState(report.status)
+            : mapReportStatusToSeatState("Resolved");
 
           tile.classList.remove("chair-working", "chair-maintenance", "chair-offline");
           tile.classList.add(state.themeClass);
