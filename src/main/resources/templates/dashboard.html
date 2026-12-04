@@ -309,7 +309,6 @@
           <small class="text-white-50 d-block text-truncate sidebar-subtitle">Lab Management System</small>
         </div>
       </div>
-      <!-- Back/Hide Sidebar Arrow Button -->
       <button type="button" id="collapseSidebarBtn" class="btn btn-sm btn-outline-light border-0 flex-shrink-0" aria-label="Hide sidebar" title="Hide sidebar">
         <i class="bi bi-arrow-left fs-5"></i>
       </button>
@@ -319,6 +318,9 @@
       <div class="sidebar-section-label">Main Menu</div>
       <button type="button" class="sidebar-link active" data-target="overviewSection">
         <span><i class="bi bi-speedometer2 me-2"></i>Overview</span>
+      </button>
+      <button type="button" class="sidebar-link" data-target="labSchedulesSection">
+        <span><i class="bi bi-calendar3 me-2"></i>Lab Class Schedules</span>
       </button>
       <button type="button" class="sidebar-link" data-target="reportSection">
         <span><i class="bi bi-exclamation-octagon me-2"></i>Report Incident</span>
@@ -372,7 +374,6 @@
     <!-- Top Bar -->
     <header class="topbar d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2">
-        <!-- Show Sidebar Arrow Button -->
         <button type="button" id="expandSidebarBtn" class="btn btn-sm btn-outline-secondary d-none" aria-label="Show sidebar" title="Show sidebar">
           <i class="bi bi-arrow-right fs-6"></i>
         </button>
@@ -429,9 +430,12 @@
             </h5>
           </div>
           <div class="card-body">
-            <p class="text-muted mb-3">Select a section from the sidebar to log a computer incident, inspect submitted reports, or manage faculty accounts.</p>
+            <p class="text-muted mb-3">Select a section from the sidebar to view laboratory class schedules, log a computer incident, inspect submitted reports, or manage faculty accounts.</p>
             <div class="d-flex flex-wrap gap-2">
-              <button type="button" class="btn btn-pup quick-nav-btn" data-target="reportSection">
+              <button type="button" class="btn btn-pup quick-nav-btn" data-target="labSchedulesSection">
+                <i class="bi bi-calendar3 me-1"></i>View Lab Class Schedules
+              </button>
+              <button type="button" class="btn btn-outline-danger quick-nav-btn" data-target="reportSection">
                 <i class="bi bi-exclamation-octagon me-1"></i>Report Computer Incident
               </button>
               <button type="button" class="btn btn-outline-secondary quick-nav-btn" data-target="reportsListSection">
@@ -445,7 +449,138 @@
         </div>
       </div>
 
-      <!-- 2. Report Incident Form Section -->
+      <!-- 2. Lab Class Schedules Section -->
+      <div class="dashboard-panel" id="labSchedulesSection">
+        <div class="card section-card">
+          <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-0 fw-bold text-pup-maroon">
+                <i class="bi bi-calendar3 me-2"></i>Computer Laboratory Class Schedules
+              </h5>
+              <small class="text-muted">Assigned faculty class sessions across Laboratories 1, 2, and 3</small>
+            </div>
+            <div class="d-flex gap-2">
+              <select id="scheduleLabFilter" class="form-select form-select-sm" aria-label="Filter schedule by laboratory">
+                <option value="">All Laboratories</option>
+                <option
+                  th:each="lab : ${laboratories}"
+                  th:value="${lab.labId}"
+                  th:text="${lab.labName}">
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <form th:if="${isCoordinator}" th:action="@{/coordinator/schedules/create}" method="post" class="row g-2 mb-4 pb-3 border-bottom">
+              <div class="col-md-2">
+                <label for="schedLabId" class="form-label small fw-semibold mb-1">Laboratory</label>
+                <select id="schedLabId" name="labId" class="form-select form-select-sm" required>
+                  <option value="" disabled selected>Select Lab</option>
+                  <option th:each="lab : ${laboratories}" th:value="${lab.labId}" th:text="${lab.labName}"></option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="schedProfId" class="form-label small fw-semibold mb-1">Professor / Instructor</label>
+                <select id="schedProfId" name="professorId" class="form-select form-select-sm" required>
+                  <option value="" disabled selected>Select Faculty</option>
+                  <option
+                    th:each="u : ${users}"
+                    th:value="${u.userId}"
+                    th:text="${u.fullName + (u.employmentType == 'PART_TIME' ? ' (Part-Time)' : (u.employmentType == 'LAB_HEAD' ? ' (Lab Head)' : ''))}">
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label for="schedSubject" class="form-label small fw-semibold mb-1">Subject / Course</label>
+                <input type="text" id="schedSubject" name="courseSubject" class="form-control form-control-sm" placeholder="e.g., COMP 017" required />
+              </div>
+              <div class="col-md-1">
+                <label for="schedSection" class="form-label small fw-semibold mb-1">Section</label>
+                <input type="text" id="schedSection" name="section" class="form-control form-control-sm" placeholder="BSIT 3-1" required />
+              </div>
+              <div class="col-md-2">
+                <label for="schedDay" class="form-label small fw-semibold mb-1">Day</label>
+                <select id="schedDay" name="dayOfWeek" class="form-select form-select-sm" required>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label for="schedStartTime" class="form-label small fw-semibold mb-1">Time Slot</label>
+                <div class="input-group input-group-sm">
+                  <input type="text" id="schedStartTime" name="startTime" class="form-control" placeholder="8:00 AM" aria-label="Start time" required />
+                  <input type="text" id="schedEndTime" name="endTime" class="form-control" placeholder="11:00 AM" aria-label="End time" required />
+                </div>
+              </div>
+              <div class="col-12 text-end mt-2">
+                <button type="submit" class="btn btn-sm btn-pup">
+                  <i class="bi bi-plus-circle me-1"></i>Add Class Schedule
+                </button>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0" id="labSchedulesTable">
+                <thead class="table-light">
+                  <tr>
+                    <th>Laboratory</th>
+                    <th>Day & Time</th>
+                    <th>Subject / Course</th>
+                    <th>Section</th>
+                    <th>Faculty</th>
+                    <th>Status</th>
+                    <th th:if="${isCoordinator}" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    th:each="sched : ${schedules}"
+                    th:attr="data-lab-id=${sched.laboratory != null ? sched.laboratory.labId : ''}">
+                    <td class="fw-semibold" th:text="${sched.laboratory != null ? sched.laboratory.labName : 'N/A'}">Laboratory 1</td>
+                    <td>
+                      <div class="fw-semibold text-pup-maroon" th:text="${sched.dayOfWeek}">Monday</div>
+                      <small class="text-muted" th:text="${sched.startTime + ' - ' + sched.endTime}">08:00 AM - 11:00 AM</small>
+                    </td>
+                    <td th:text="${sched.courseSubject}">COMP 017</td>
+                    <td><span class="badge bg-light text-dark border" th:text="${sched.section}">BSIT 3-1</span></td>
+                    <td class="fw-semibold" th:text="${sched.professor != null ? sched.professor.fullName : 'N/A'}">Prof. Name</td>
+                    <td>
+                      <span
+                        th:if="${sched.professor != null}"
+                        class="badge"
+                        th:classappend="${sched.professor.employmentType == 'PART_TIME' ? 'bg-warning text-dark' : (sched.professor.employmentType == 'LAB_HEAD' ? 'bg-danger' : 'bg-primary')}"
+                        th:text="${sched.professor.employmentType == 'PART_TIME' ? 'Part-Time' : (sched.professor.employmentType == 'LAB_HEAD' ? 'Lab Head' : 'Full-Time')}">
+                        Full-Time
+                      </span>
+                    </td>
+                    <td th:if="${isCoordinator}" class="text-end">
+                      <form
+                        th:action="@{'/coordinator/schedules/' + ${sched.scheduleId} + '/delete'}"
+                        method="post"
+                        class="m-0 d-inline"
+                        onsubmit="return confirm('Remove this class schedule?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove schedule">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                  <tr id="noFilteredSchedulesRow" th:style="${schedules == null or #lists.isEmpty(schedules)} ? '' : 'display:none;'">
+                    <td colspan="7" class="text-center text-muted py-4">No class schedules found for this laboratory.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Report Incident Form Section -->
       <div class="dashboard-panel" id="reportSection">
         <div class="card section-card">
           <div class="card-header bg-white py-3 border-bottom">
@@ -541,7 +676,7 @@
         </div>
       </div>
 
-      <!-- 3. Submitted Reports Section (Clickable for Both Professors & Coordinators) -->
+      <!-- 4. Submitted Reports Section -->
       <div class="dashboard-panel" id="reportsListSection">
         <div class="card section-card">
           <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
@@ -657,7 +792,7 @@
         </div>
       </div>
 
-      <!-- 4. Pending Faculty Account Requests Section (Coordinator Only) -->
+      <!-- 5. Pending Faculty Account Requests Section (Coordinator Only) -->
       <div th:if="${isCoordinator}" class="dashboard-panel" id="accountRequestsSection">
         <div class="card section-card">
           <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
@@ -709,7 +844,7 @@
         </div>
       </div>
 
-      <!-- 5. Maintenance History Logs Section (Coordinator Only) -->
+      <!-- 6. Maintenance History Logs Section (Coordinator Only) -->
       <div th:if="${isCoordinator}" class="dashboard-panel" id="maintenanceLogsSection">
         <div class="card section-card">
           <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
@@ -767,7 +902,7 @@
         </div>
       </div>
 
-      <!-- 6. Active User Account Management Section (Coordinator Only) -->
+      <!-- 7. Active User Account Management Section (Coordinator Only) -->
       <div th:if="${isCoordinator}" class="dashboard-panel" id="userManagementSection">
         <div class="card section-card">
           <div class="card-header bg-white py-3 border-bottom">
@@ -781,13 +916,21 @@
                 <label for="newFullName" class="form-label fw-semibold">Full Name</label>
                 <input type="text" id="newFullName" name="fullName" class="form-control" placeholder="Juan Dela Cruz" required />
               </div>
-              <div class="col-md-3">
+              <div class="col-md-2">
                 <label for="newUsername" class="form-label fw-semibold">Username</label>
                 <input type="text" id="newUsername" name="username" class="form-control" placeholder="jdelacruz" required />
               </div>
-              <div class="col-md-3">
+              <div class="col-md-2">
                 <label for="newPassword" class="form-label fw-semibold">Password</label>
-                <input type="password" id="newPassword" name="password" class="form-control" placeholder="Min 6 characters" required />
+                <input type="password" id="newPassword" name="password" class="form-control" placeholder="Min 6 chars" required />
+              </div>
+              <div class="col-md-2">
+                <label for="newEmploymentType" class="form-label fw-semibold">Employment</label>
+                <select id="newEmploymentType" name="employmentType" class="form-select">
+                  <option value="FULL_TIME">Full-Time</option>
+                  <option value="PART_TIME">Part-Time</option>
+                  <option value="LAB_HEAD">Lab Head</option>
+                </select>
               </div>
               <div class="col-md-3">
                 <label for="newRole" class="form-label fw-semibold">Role</label>
@@ -809,6 +952,7 @@
                     <th>Full Name</th>
                     <th>Username</th>
                     <th>Role</th>
+                    <th>Employment</th>
                     <th>Status</th>
                     <th class="text-end">Action</th>
                   </tr>
@@ -820,6 +964,14 @@
                     <td th:text="${u.username}">username</td>
                     <td>
                       <span class="badge" th:classappend="${u.role == 'COORDINATOR' ? 'bg-danger' : 'bg-secondary'}" th:text="${u.role}">PROFESSOR</span>
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
+                        th:classappend="${u.employmentType == 'PART_TIME' ? 'bg-warning text-dark' : (u.employmentType == 'LAB_HEAD' ? 'bg-info text-dark' : 'bg-primary')}"
+                        th:text="${u.employmentType == 'PART_TIME' ? 'Part-Time' : (u.employmentType == 'LAB_HEAD' ? 'Lab Head' : 'Full-Time')}">
+                        Full-Time
+                      </span>
                     </td>
                     <td><span class="badge bg-success">APPROVED</span></td>
                     <td class="text-end">
@@ -848,7 +1000,7 @@
     </div>
   </div>
 
-  <!-- Hidden Maintenance History Store (Provides Repair History to Incident Report Modal for Professors & Coordinators) -->
+  <!-- Hidden Maintenance History Store -->
   <div id="hiddenLogsData" class="d-none">
     <div
       th:each="log : ${logs}"
@@ -863,7 +1015,7 @@
     </div>
   </div>
 
-  <!-- Incident Report Complete Details Modal (For Professors & Coordinators) -->
+  <!-- Incident Report Complete Details Modal -->
   <div class="modal fade" id="reportDetailModal" tabindex="-1" aria-labelledby="reportDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow">
@@ -924,7 +1076,7 @@
     </div>
   </div>
 
-  <!-- Maintenance Log Complete Details Modal (Coordinator Maintenance Logs Tab) -->
+  <!-- Maintenance Log Complete Details Modal -->
   <div class="modal fade" id="maintenanceDetailModal" tabindex="-1" aria-labelledby="maintenanceDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow">
@@ -1002,7 +1154,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      // 1. Collapsible Sidebar with Left/Right Arrow Toggle (Desktop & Mobile)
+      // 1. Collapsible Sidebar with Left/Right Arrow Toggle
       const sidebar = document.getElementById("appSidebar");
       const backdrop = document.getElementById("sidebarBackdrop");
       const collapseBtn = document.getElementById("collapseSidebarBtn");
@@ -1014,6 +1166,7 @@
 
       const sectionTitles = {
         overviewSection: "Overview",
+        labSchedulesSection: "Computer Laboratory Class Schedules",
         reportSection: "Report Computer Incident",
         reportsListSection: "Submitted Incident Reports",
         maintenanceLogsSection: "Maintenance & Repair Logs",
@@ -1101,7 +1254,7 @@
 
       syncNotifBadges();
 
-      // 3. Single-Section View Switcher (Only show selected sidebar panel)
+      // 3. Single-Section View Switcher
       function activatePanel(targetId) {
         const targetPanel = document.getElementById(targetId);
         if (!targetPanel) return;
@@ -1146,6 +1299,34 @@
         activatePanel("overviewSection");
       }
 
+      // 3B. Instant Lab Class Schedule Laboratory Filter
+      const scheduleLabFilter = document.getElementById("scheduleLabFilter");
+      const schedulesTable = document.getElementById("labSchedulesTable");
+      const noFilteredSchedulesRow = document.getElementById("noFilteredSchedulesRow");
+
+      function applyScheduleTableFilter() {
+        if (!scheduleLabFilter || !schedulesTable) return;
+        const selectedLab = scheduleLabFilter.value;
+        const rows = schedulesTable.querySelectorAll("tbody tr[data-lab-id]");
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const rowLab = row.getAttribute("data-lab-id");
+          const show = !selectedLab || rowLab === selectedLab;
+          row.style.display = show ? "" : "none";
+          if (show) visibleCount++;
+        });
+
+        if (noFilteredSchedulesRow) {
+          noFilteredSchedulesRow.style.display = visibleCount === 0 ? "" : "none";
+        }
+      }
+
+      if (scheduleLabFilter) {
+        applyScheduleTableFilter();
+        scheduleLabFilter.addEventListener("change", applyScheduleTableFilter);
+      }
+
       // Helper to render attachment thumbnails inside modals
       function renderModalAttachments(attachmentsStr, wrapperEl, gridEl) {
         gridEl.innerHTML = "";
@@ -1178,7 +1359,7 @@
         }
       }
 
-      // 4A. Clickable Submitted Incident Report Rows -> Complete Details Modal (Professors & Coordinators)
+      // 4A. Clickable Submitted Incident Report Rows -> Complete Details Modal
       const reportModalEl = document.getElementById("reportDetailModal");
       if (reportModalEl) {
         const reportModal = new bootstrap.Modal(reportModalEl);
@@ -1244,7 +1425,7 @@
         });
       }
 
-      // 4B. Clickable Maintenance Log Rows -> Complete Details Modal (Coordinator)
+      // 4B. Clickable Maintenance Log Rows -> Complete Details Modal
       const detailModalEl = document.getElementById("maintenanceDetailModal");
       if (detailModalEl) {
         const detailModal = new bootstrap.Modal(detailModalEl);

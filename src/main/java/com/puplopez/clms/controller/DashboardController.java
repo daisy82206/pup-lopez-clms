@@ -24,10 +24,13 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.puplopez.clms.model.Computer;
+import com.puplopez.clms.model.LabSchedule;
+import com.puplopez.clms.model.Laboratory;
 import com.puplopez.clms.model.MaintenanceLog;
 import com.puplopez.clms.model.Report;
 import com.puplopez.clms.model.User;
 import com.puplopez.clms.repository.ComputerRepository;
+import com.puplopez.clms.repository.LabScheduleRepository;
 import com.puplopez.clms.repository.LaboratoryRepository;
 import com.puplopez.clms.repository.MaintenanceLogRepository;
 import com.puplopez.clms.repository.ReportRepository;
@@ -43,6 +46,7 @@ public class DashboardController {
     private final ReportRepository reportRepo;
     private final MaintenanceLogRepository logRepo;
     private final UserRepository userRepo;
+    private final LabScheduleRepository scheduleRepo;
     private final PasswordEncoder passwordEncoder;
 
     public DashboardController(LaboratoryRepository labRepo,
@@ -50,12 +54,14 @@ public class DashboardController {
                                ReportRepository reportRepo,
                                MaintenanceLogRepository logRepo,
                                UserRepository userRepo,
+                               LabScheduleRepository scheduleRepo,
                                PasswordEncoder passwordEncoder) {
         this.labRepo = labRepo;
         this.computerRepo = computerRepo;
         this.reportRepo = reportRepo;
         this.logRepo = logRepo;
         this.userRepo = userRepo;
+        this.scheduleRepo = scheduleRepo;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -91,6 +97,7 @@ public class DashboardController {
         prof.setPassword(passwordEncoder.encode(password));
         prof.setRole("PROFESSOR");
         prof.setStatus("PENDING");
+        prof.setEmploymentType("FULL_TIME");
         userRepo.save(prof);
 
         redirectAttributes.addFlashAttribute("requested", "Access request submitted! Please wait for the ICT Coordinator to approve your account.");
@@ -122,7 +129,12 @@ public class DashboardController {
                 ? reportRepo.findByComputerLaboratoryLabIdOrderByReportDateDesc(labId)
                 : reportRepo.findAllByOrderByReportDateDesc();
 
+        List<LabSchedule> schedules = (labId != null)
+                ? scheduleRepo.findByLaboratoryLabIdOrderByDayOfWeekAscStartTimeAsc(labId)
+                : scheduleRepo.findAllByOrderByDayOfWeekAscStartTimeAsc();
+
         model.addAttribute("reports", reports);
+        model.addAttribute("schedules", schedules);
         model.addAttribute("logs", logRepo.findAllByOrderByMaintenanceDateDesc());
         model.addAttribute("pendingUsers", userRepo.findByStatusOrderByUserIdDesc("PENDING"));
         model.addAttribute("users", userRepo.findByStatusOrderByUserIdDesc("APPROVED"));
@@ -221,10 +233,54 @@ public class DashboardController {
         return "redirect:/dashboard";
     }
 
+    @PostMapping("/coordinator/schedules/create")
+    public String createSchedule(@RequestParam Integer labId,
+                                 @RequestParam Integer professorId,
+                                 @RequestParam String courseSubject,
+                                 @RequestParam String section,
+                                 @RequestParam String dayOfWeek,
+                                 @RequestParam String startTime,
+                                 @RequestParam String endTime,
+                                 RedirectAttributes redirectAttributes) {
+
+        Laboratory lab = labRepo.findById(labId).orElse(null);
+        User prof = userRepo.findById(professorId).orElse(null);
+
+        if (lab == null || prof == null) {
+            redirectAttributes.addFlashAttribute("error", "Invalid laboratory or faculty member selected.");
+            return "redirect:/dashboard";
+        }
+
+        LabSchedule schedule = new LabSchedule();
+        schedule.setLaboratory(lab);
+        schedule.setProfessor(prof);
+        schedule.setCourseSubject(courseSubject.trim());
+        schedule.setSection(section.trim());
+        schedule.setDayOfWeek(dayOfWeek.trim());
+        schedule.setStartTime(startTime.trim());
+        schedule.setEndTime(endTime.trim());
+        scheduleRepo.save(schedule);
+
+        redirectAttributes.addFlashAttribute("success", "Added schedule for " + prof.getFullName() + " in " + lab.getLabName() + ".");
+        return "redirect:/dashboard";
+    }
+
+    @PostMapping("/coordinator/schedules/{scheduleId}/delete")
+    public String deleteSchedule(@PathVariable Integer scheduleId, RedirectAttributes redirectAttributes) {
+        if (scheduleRepo.existsById(scheduleId)) {
+            scheduleRepo.deleteById(scheduleId);
+            redirectAttributes.addFlashAttribute("success", "Removed lab class schedule.");
+        }
+        return "redirect:/dashboard";
+    }
+
     @PostMapping("/coordinator/users/{userId}/approve")
     public String approveUserRequest(@PathVariable Integer userId, RedirectAttributes redirectAttributes) {
         User user = userRepo.findById(userId).orElseThrow();
         user.setStatus("APPROVED");
+        if (user.getEmploymentType() == null || user.getEmploymentType().isBlank()) {
+            user.setEmploymentType("FULL_TIME");
+        }
         userRepo.save(user);
         redirectAttributes.addFlashAttribute("success", "Approved account access for " + user.getFullName() + " (" + user.getUsername() + ").");
         return "redirect:/dashboard";
@@ -244,6 +300,7 @@ public class DashboardController {
                              @RequestParam String username,
                              @RequestParam String password,
                              @RequestParam String role,
+                             @RequestParam(required = false, defaultValue = "FULL_TIME") String employmentType,
                              RedirectAttributes redirectAttributes) {
         String cleanUsername = username.trim().toLowerCase();
         if (userRepo.existsByUsername(cleanUsername)) {
@@ -257,6 +314,7 @@ public class DashboardController {
         newUser.setPassword(passwordEncoder.encode(password));
         newUser.setRole(role);
         newUser.setStatus("APPROVED");
+        newUser.setEmploymentType(employmentType);
         userRepo.save(newUser);
 
         redirectAttributes.addFlashAttribute("success", "Account created for " + fullName + " (" + cleanUsername + ").");

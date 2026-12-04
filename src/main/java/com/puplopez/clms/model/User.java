@@ -29,6 +29,9 @@ public class User {
     @Column(nullable = false, length = 20)
     private String status = "APPROVED"; // "PENDING" or "APPROVED"
 
+    @Column(nullable = false, length = 25)
+    private String employmentType = "FULL_TIME"; // "FULL_TIME", "PART_TIME", or "LAB_HEAD"
+
     public Integer getUserId() { return userId; }
     public void setUserId(Integer userId) { this.userId = userId; }
     public String getFullName() { return fullName; }
@@ -41,4 +44,6 @@ public class User {
     public void setRole(String role) { this.role = role; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getEmploymentType() { return employmentType; }
+    public void setEmploymentType(String employmentType) { this.employmentType = employmentType; }
 }
