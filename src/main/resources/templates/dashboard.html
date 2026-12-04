@@ -171,12 +171,12 @@
 
     /* Control Center Floor Map */
     .floor-map-card {
-      background: linear-gradient(155deg, #141720 0%, #1d2230 100%);
+      background: linear-gradient(155deg, #111622 0%, #192133 55%, #121826 100%);
       color: #f8fafc;
       border-radius: 18px;
       padding: 22px 24px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.2);
+      border: 1px solid rgba(255, 215, 0, 0.14);
+      box-shadow: 0 20px 42px rgba(10, 15, 28, 0.28);
     }
     .floor-eyebrow {
       font-size: 0.7rem;
@@ -266,60 +266,70 @@
     }
     .cinema-front-bar {
       max-width: 70%;
-      margin: 0 auto 20px;
+      margin: 0 auto 22px;
       padding: 7px 14px;
       text-align: center;
       font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.16em;
-      color: #94a3b8;
-      border-top: 3px solid #64748b;
+      color: #cbd5e1;
+      border-top: 3px solid rgba(255, 215, 0, 0.55);
       border-radius: 50% 50% 0 0 / 12px 12px 0 0;
-      background: linear-gradient(180deg, rgba(148, 163, 184, 0.15) 0%, transparent 100%);
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.12) 0%, transparent 100%);
     }
     .seat-map-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-      gap: 13px 11px;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 14px 12px;
     }
     .chair-tile {
       background: transparent;
       border: none;
-      padding: 0;
+      padding: 4px 2px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
-      transition: transform 0.14s ease;
+      outline: none;
+      transition: transform 0.16s ease, filter 0.16s ease;
     }
-    .chair-tile:hover {
-      transform: translateY(-3px);
+    .chair-tile:hover,
+    .chair-tile:focus-visible {
+      transform: translateY(-4px);
+    }
+    .chair-tile:focus-visible {
+      box-shadow: 0 0 0 2px var(--pup-gold);
     }
     .chair-head {
-      width: 36px;
-      height: 6px;
-      border-radius: 4px 4px 0 0;
-      margin-bottom: 2px;
+      width: 40px;
+      height: 7px;
+      border-radius: 6px 6px 2px 2px;
+      margin-bottom: 3px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     .chair-seat {
-      width: 62px;
-      height: 46px;
-      border-radius: 9px;
+      width: 66px;
+      height: 50px;
+      border-radius: 11px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       font-weight: 700;
       border: 1.5px solid transparent;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
     .chair-pc-name {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       line-height: 1.1;
+      letter-spacing: 0.02em;
       opacity: 0;
       max-height: 0;
       overflow: hidden;
-      transition: opacity 0.14s ease, max-height 0.14s ease;
+      transition: opacity 0.16s ease, max-height 0.16s ease;
     }
     .chair-tile:hover .chair-pc-name,
     .chair-tile:focus-visible .chair-pc-name {
@@ -333,29 +343,61 @@
       }
     }
     .chair-pc-status {
-      font-size: 0.56rem;
-      letter-spacing: 0.04em;
+      font-size: 0.58rem;
+      letter-spacing: 0.06em;
       margin-top: 2px;
-      opacity: 0.92;
+      opacity: 0.95;
     }
-    .chair-working .chair-head { background: #4ade80; }
+
+    /* Aesthetic Seat Color Themes */
+    .chair-working .chair-head {
+      background: linear-gradient(90deg, #34d399, #10b981);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+    }
     .chair-working .chair-seat {
-      background: rgba(34, 197, 94, 0.15);
-      border-color: rgba(74, 222, 128, 0.55);
-      color: #dcfce7;
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 78, 59, 0.34) 100%);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #d1fae5;
+      box-shadow: 0 7px 16px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    .chair-maintenance .chair-head { background: #fbbf24; }
+    .chair-working:hover .chair-seat,
+    .chair-working:focus-visible .chair-seat {
+      background: linear-gradient(165deg, rgba(16, 185, 129, 0.34) 0%, rgba(5, 150, 105, 0.38) 100%);
+      border-color: #6ee7b7;
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .chair-maintenance .chair-head {
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.65);
+    }
     .chair-maintenance .chair-seat {
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      border-color: #fde68a;
-      color: #111827;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+      background: linear-gradient(165deg, #fbbf24 0%, #d97706 100%);
+      border-color: #fef08a;
+      color: #1e1b18;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
-    .chair-offline .chair-head { background: #f87171; }
+    .chair-maintenance:hover .chair-seat,
+    .chair-maintenance:focus-visible .chair-seat {
+      filter: brightness(1.06);
+      box-shadow: 0 11px 24px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .chair-offline .chair-head {
+      background: linear-gradient(90deg, #fb7185, #ef4444);
+      box-shadow: 0 0 11px rgba(244, 63, 94, 0.55);
+    }
     .chair-offline .chair-seat {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #fecaca;
+      background: linear-gradient(165deg, rgba(244, 63, 94, 0.24) 0%, rgba(127, 29, 29, 0.38) 100%);
+      border-color: rgba(251, 113, 133, 0.6);
+      color: #ffe4e6;
+      box-shadow: 0 7px 16px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .chair-offline:hover .chair-seat,
+    .chair-offline:focus-visible .chair-seat {
+      background: linear-gradient(165deg, rgba(244, 63, 94, 0.36) 0%, rgba(153, 27, 27, 0.44) 100%);
+      border-color: #fda4af;
+      box-shadow: 0 10px 20px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
     .floor-summary-strip {
@@ -582,6 +624,7 @@
         </span>
       </div>
       <form th:action="@{/logout}" method="post" class="m-0">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
         <button type="submit" class="btn btn-sm btn-outline-light w-100">
           <i class="bi bi-box-arrow-right me-1"></i>Sign Out
         </button>
@@ -662,6 +705,7 @@
                     th:action="@{/coordinator/labs/{labId}/toggle-status(labId=${lab.labId})}"
                     method="post"
                     class="m-0">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                 <button type="submit" class="btn btn-sm btn-outline-warning">
                   <i class="bi bi-wrench-adjustable me-1"></i>Toggle Lab Maintenance
                 </button>
@@ -765,6 +809,7 @@
 
           <div class="card-body">
             <form th:if="${isCoordinator}" th:action="@{/coordinator/schedules/create}" method="post" class="row g-2 mb-4 pb-3 border-bottom">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
               <div class="col-md-2">
                 <label for="schedLabId" class="form-label small fw-semibold mb-1">Laboratory</label>
                 <select id="schedLabId" name="labId" class="form-select form-select-sm" required>
@@ -856,6 +901,7 @@
                         method="post"
                         class="m-0 d-inline"
                         onsubmit="return confirm('Remove this class schedule?');">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove schedule">
                           <i class="bi bi-trash"></i>
                         </button>
@@ -882,6 +928,7 @@
           </div>
           <div class="card-body">
             <form th:action="@{/reports/submit}" method="post" enctype="multipart/form-data">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
               <div class="row g-3">
                 <div class="col-md-4">
                   <label for="labId" class="form-label fw-semibold">Computer Laboratory</label>
@@ -1063,6 +1110,7 @@
                     <td class="small text-muted" th:text="${report.reportDate != null ? #temporals.format(report.reportDate, 'MMM dd, yyyy hh:mm a') : ''}"></td>
                     <td th:if="${isCoordinator}">
                       <form th:action="@{'/coordinator/reports/' + ${report.reportId} + '/update'}" method="post" class="coordinator-action-form d-flex flex-column gap-1">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                         <select name="newStatus" class="form-select form-select-sm" aria-label="New status" required>
                           <option value="Under Maintenance" th:selected="${report.status == 'Under Maintenance'}">Under Maintenance</option>
                           <option value="Resolved" th:selected="${report.status == 'Resolved'}">Resolved (Working)</option>
@@ -1114,11 +1162,13 @@
                     <td class="text-end">
                       <div class="d-inline-flex gap-2">
                         <form th:action="@{'/coordinator/users/' + ${req.userId} + '/approve'}" method="post" class="m-0">
+                          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                           <button type="submit" class="btn btn-sm btn-success">
                             <i class="bi bi-check-lg me-1"></i>Accept
                           </button>
                         </form>
                         <form th:action="@{'/coordinator/users/' + ${req.userId} + '/deny'}" method="post" class="m-0">
+                          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                           <button type="submit" class="btn btn-sm btn-outline-danger">
                             <i class="bi bi-x-lg me-1"></i>Deny
                           </button>
@@ -1204,6 +1254,7 @@
           </div>
           <div class="card-body">
             <form th:action="@{/coordinator/users/create}" method="post" class="row g-3 mb-4">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
               <div class="col-md-3">
                 <label for="newFullName" class="form-label fw-semibold">Full Name</label>
                 <input type="text" id="newFullName" name="fullName" class="form-control" placeholder="Juan Dela Cruz" required />
@@ -1273,6 +1324,7 @@
                         method="post"
                         class="m-0 d-inline"
                         onsubmit="return confirm('Remove this account? They will no longer be able to log in.');">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                         <button type="submit" class="btn btn-sm btn-outline-danger">
                           <i class="bi bi-trash me-1"></i>Remove
                         </button>
@@ -1303,6 +1355,7 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="chairStatusForm" method="post">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
           <div class="modal-body">
             <p class="text-muted small mb-2" id="chairModalSubtitle">Laboratory 1</p>
             <label for="chairStatusSelect" class="form-label fw-semibold">Update Workstation Status</label>
