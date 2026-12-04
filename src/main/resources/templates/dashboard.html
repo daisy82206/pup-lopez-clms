@@ -420,14 +420,6 @@
       margin-top: 4px;
     }
 
-    .stat-card {
-      border-left: 4px solid var(--pup-maroon);
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    }
-    .stat-working { border-left-color: #198754; }
-    .stat-maintenance { border-left-color: #ffc107; }
-    .stat-pending { border-left-color: #dc3545; }
     .section-card {
       border: none;
       border-radius: 12px;
@@ -1039,19 +1031,25 @@
                     </td>
                     <td>
                       <div th:if="${!#lists.isEmpty(report.attachmentList)}" class="d-flex flex-wrap gap-2">
-                        <div th:each="filePath : ${report.attachmentList}">
+                        <div th:each="filePath : ${report.attachmentList}"
+                             th:with="cleanPath=${#strings.startsWith(filePath, '/') or #strings.startsWith(filePath, 'http') ? filePath : '/' + filePath}">
                           <video
-                            th:if="${#strings.endsWith(#strings.toLowerCase(filePath), '.mp4') or #strings.endsWith(#strings.toLowerCase(filePath), '.mov') or #strings.endsWith(#strings.toLowerCase(filePath), '.webm')}"
-                            th:src="@{${filePath}}"
+                            th:if="${#strings.endsWith(#strings.toLowerCase(cleanPath), '.mp4') or #strings.endsWith(#strings.toLowerCase(cleanPath), '.mov') or #strings.endsWith(#strings.toLowerCase(cleanPath), '.webm')}"
+                            th:src="@{${cleanPath}}"
                             controls
                             class="evidence-video-thumb">
                           </video>
                           <a
-                            th:unless="${#strings.endsWith(#strings.toLowerCase(filePath), '.mp4') or #strings.endsWith(#strings.toLowerCase(filePath), '.mov') or #strings.endsWith(#strings.toLowerCase(filePath), '.webm')}"
-                            th:href="@{${filePath}}"
+                            th:unless="${#strings.endsWith(#strings.toLowerCase(cleanPath), '.mp4') or #strings.endsWith(#strings.toLowerCase(cleanPath), '.mov') or #strings.endsWith(#strings.toLowerCase(cleanPath), '.webm')}"
+                            th:href="@{${cleanPath}}"
                             target="_blank"
                             rel="noopener">
-                            <img th:src="@{${filePath}}" alt="Evidence" class="evidence-img-thumb" />
+                            <img
+                              th:src="@{${cleanPath}}"
+                              alt="Evidence"
+                              class="evidence-img-thumb"
+                              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');" />
+                            <span class="badge bg-secondary d-none">Image unavailable</span>
                           </a>
                         </div>
                       </div>
@@ -1630,6 +1628,15 @@
       modal.show();
     }
 
+    function normalizeEvidenceUrl(rawPath) {
+      const trimmed = (rawPath || "").trim();
+      if (!trimmed) return "";
+      if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("/")) {
+        return trimmed;
+      }
+      return `/${trimmed}`;
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
       refreshReportDrivenSeatMap();
 
@@ -1802,7 +1809,7 @@
       function renderModalAttachments(attachmentsStr, wrapperEl, gridEl) {
         gridEl.innerHTML = "";
         if (attachmentsStr && attachmentsStr.trim() !== "") {
-          const paths = attachmentsStr.split("|").filter(Boolean);
+          const paths = attachmentsStr.split("|").map(normalizeEvidenceUrl).filter(Boolean);
           paths.forEach((filePath) => {
             const lower = filePath.toLowerCase();
             if (lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".webm")) {
@@ -1820,7 +1827,15 @@
               img.src = filePath;
               img.alt = "Evidence";
               img.className = "evidence-img-thumb";
+              const fallback = document.createElement("span");
+              fallback.className = "badge bg-secondary d-none";
+              fallback.textContent = "Image unavailable";
+              img.addEventListener("error", () => {
+                img.style.display = "none";
+                fallback.classList.remove("d-none");
+              });
               link.appendChild(img);
+              link.appendChild(fallback);
               gridEl.appendChild(link);
             }
           });
