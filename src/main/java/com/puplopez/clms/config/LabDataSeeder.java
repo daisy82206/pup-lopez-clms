@@ -72,7 +72,6 @@ public class LabDataSeeder {
             String defaultPassword = passwordEncoder.encode("Changeme123!");
 
             List<SeedAccount> accounts = List.of(
-                new SeedAccount("Marie Andrea E. Zurbano", "mazurbano", "COORDINATOR", "LAB_HEAD"),
                 new SeedAccount("Icon O. Obmerga", "ioobmerga", "PROFESSOR", "FULL_TIME"),
                 new SeedAccount("Mark Vence V. Dungca", "mvdungca", "PROFESSOR", "FULL_TIME"),
                 new SeedAccount("Lynel P. Tabien", "lptabien", "PROFESSOR", "FULL_TIME"),
