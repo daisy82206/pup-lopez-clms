@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -40,6 +41,9 @@ import com.puplopez.clms.repository.UserRepository;
 public class DashboardController {
 
     private static final ZoneId PH_ZONE = ZoneId.of("Asia/Manila");
+
+    @Value("${UPLOAD_DIR:uploads}")
+    private String uploadDirPath;
 
     private final LaboratoryRepository labRepo;
     private final ComputerRepository computerRepo;
@@ -199,7 +203,7 @@ public class DashboardController {
         List<String> savedTypes = new ArrayList<>();
 
         if (attachments != null && attachments.length > 0) {
-            Path uploadDir = Paths.get("uploads");
+            Path uploadDir = Paths.get(uploadDirPath);
             Files.createDirectories(uploadDir);
 
             for (MultipartFile file : attachments) {
