@@ -82,20 +82,25 @@ public class LabDataSeeder {
                 return;
             }
 
-            String defaultSection = "BSIT";
+            String section = "DIT-3";
 
             List<SeedSchedule> schedules = List.of(
-                // WEDNESDAY
-                new SeedSchedule("Laboratory 1", "jjsinoy", "Applications Development", defaultSection, "Wednesday", "07:30 AM", "12:30 PM"),
-                new SeedSchedule("Laboratory 3", "tloreto", "Multimedia", defaultSection, "Wednesday", "01:00 PM", "06:00 PM"),
-                new SeedSchedule("Laboratory 2", "rdanulao", "Database Administration", defaultSection, "Wednesday", "06:00 PM", "09:00 PM"),
+                // MONDAY (Tuesday = VACANT)
+                new SeedSchedule("Laboratory 1", "tloreto", "Advance Programming", section, "Monday", "07:30 AM", "12:30 PM"),
 
-                // FRIDAY
-                new SeedSchedule("Laboratory 1", "jjsinoy", "Mobile Application", defaultSection, "Friday", "07:30 AM", "12:30 PM"),
-                new SeedSchedule("Laboratory 2", "ioobmerga", "Fundamentals of Research", defaultSection, "Friday", "04:30 PM", "07:30 PM"),
+                // WEDNESDAY
+                new SeedSchedule("Laboratory 1", "jjsinoy", "Applications Development", section, "Wednesday", "07:30 AM", "12:30 PM"),
+                new SeedSchedule("Laboratory 3", "tloreto", "Multimedia", section, "Wednesday", "01:00 PM", "06:00 PM"),
+                new SeedSchedule("Laboratory 2", "rdanulao", "Database Administration", section, "Wednesday", "06:00 PM", "09:00 PM"),
+
+                // FRIDAY (Thursday = VACANT)
+                new SeedSchedule("Laboratory 1", "jjsinoy", "Mobile Application", section, "Friday", "07:30 AM", "12:30 PM"),
+                new SeedSchedule("Laboratory 2", "tloreto", "System Analysis and Design", section, "Friday", "01:00 PM", "04:00 PM"),
+                new SeedSchedule("Laboratory 2", "ioobmerga", "Fundamentals of Research", section, "Friday", "04:30 PM", "07:30 PM"),
 
                 // SATURDAY
-                new SeedSchedule("Laboratory 2", "rdanulao", "Database Administration", defaultSection, "Saturday", "07:00 PM", "09:00 PM")
+                new SeedSchedule("Laboratory 1", "tloreto", "Project Management", section, "Saturday", "02:00 PM", "07:00 PM"),
+                new SeedSchedule("Laboratory 2", "rdanulao", "Database Administration", section, "Saturday", "07:00 PM", "09:00 PM")
             );
 
             for (SeedSchedule s : schedules) {
