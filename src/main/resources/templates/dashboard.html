@@ -738,15 +738,12 @@
       <div class="dashboard-panel" id="labSchedulesSection">
         <div class="card section-card">
           <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
-            <div>
-              <h5 class="mb-0 fw-bold text-pup-maroon">
-                <i class="bi bi-calendar3 me-2"></i>Computer Laboratory Class Schedules
-              </h5>
-              <small class="text-muted">Assigned faculty class sessions across Laboratories 1, 2, and 3</small>
-            </div>
+            <h5 class="mb-0 fw-bold text-pup-maroon">
+              <i class="bi bi-calendar3 me-2"></i>Lab Class Schedules
+            </h5>
             <div class="d-flex gap-2">
-              <select id="scheduleLabFilter" class="form-select form-select-sm" aria-label="Filter schedule by laboratory">
-                <option value="">All Laboratories</option>
+              <select id="scheduleLabFilter" class="form-select form-select-sm" aria-label="Filter schedule by lab">
+                <option value="">All Labs</option>
                 <option
                   th:each="lab : ${laboratories}"
                   th:value="${lab.labId}"
@@ -760,14 +757,14 @@
             <form th:if="${isCoordinator}" th:action="@{/coordinator/schedules/create}" method="post" class="row g-2 mb-4 pb-3 border-bottom">
               <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
               <div class="col-md-2">
-                <label for="schedLabId" class="form-label small fw-semibold mb-1">Laboratory</label>
+                <label for="schedLabId" class="form-label small fw-semibold mb-1">Lab</label>
                 <select id="schedLabId" name="labId" class="form-select form-select-sm" required>
                   <option value="" disabled selected>Select Lab</option>
                   <option th:each="lab : ${laboratories}" th:value="${lab.labId}" th:text="${lab.labName}"></option>
                 </select>
               </div>
               <div class="col-md-3">
-                <label for="schedProfId" class="form-label small fw-semibold mb-1">Professor / Instructor</label>
+                <label for="schedProfId" class="form-label small fw-semibold mb-1">Faculty</label>
                 <select id="schedProfId" name="professorId" class="form-select form-select-sm" required>
                   <option value="" disabled selected>Select Faculty</option>
                   <option
@@ -778,7 +775,7 @@
                 </select>
               </div>
               <div class="col-md-2">
-                <label for="schedSubject" class="form-label small fw-semibold mb-1">Subject / Course</label>
+                <label for="schedSubject" class="form-label small fw-semibold mb-1">Subject</label>
                 <input type="text" id="schedSubject" name="courseSubject" class="form-control form-control-sm" placeholder="e.g., COMP 017" required />
               </div>
               <div class="col-md-1">
@@ -805,7 +802,7 @@
               </div>
               <div class="col-12 text-end mt-2">
                 <button type="submit" class="btn btn-sm btn-pup">
-                  <i class="bi bi-plus-circle me-1"></i>Add Class Schedule
+                  <i class="bi bi-plus-circle me-1"></i>Add Schedule
                 </button>
               </div>
             </form>
@@ -814,9 +811,9 @@
               <table class="table table-hover align-middle mb-0" id="labSchedulesTable">
                 <thead class="table-light">
                   <tr>
-                    <th>Laboratory</th>
-                    <th>Day & Time</th>
-                    <th>Subject / Course</th>
+                    <th>Lab</th>
+                    <th>Schedule</th>
+                    <th>Subject</th>
                     <th>Section</th>
                     <th>Faculty</th>
                     <th>Status</th>
@@ -849,7 +846,7 @@
                         th:action="@{'/coordinator/schedules/' + ${sched.scheduleId} + '/delete'}"
                         method="post"
                         class="m-0 d-inline"
-                        onsubmit="return confirm('Remove this class schedule?');">
+                        onsubmit="return confirm('Remove this schedule?');">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove schedule">
                           <i class="bi bi-trash"></i>
@@ -858,7 +855,7 @@
                     </td>
                   </tr>
                   <tr id="noFilteredSchedulesRow" th:style="${schedules == null or #lists.isEmpty(schedules)} ? '' : 'display:none;'">
-                    <td colspan="7" class="text-center text-muted py-4">No class schedules found for this laboratory.</td>
+                    <td colspan="7" class="text-center text-muted py-4">No schedules found.</td>
                   </tr>
                 </tbody>
               </table>
@@ -1651,12 +1648,12 @@
 
       const sectionTitles = {
         overviewSection: "Overview",
-        labSchedulesSection: "Computer Laboratory Class Schedules",
-        reportSection: "Report Computer Incident",
-        reportsListSection: "Submitted Incident Reports",
-        maintenanceLogsSection: "Maintenance & Repair Logs",
-        accountRequestsSection: "Pending Faculty Access Requests",
-        userManagementSection: "Active Accounts & Direct Provisioning"
+        labSchedulesSection: "Lab Class Schedules",
+        reportSection: "Report Incident",
+        reportsListSection: "Incident Reports",
+        maintenanceLogsSection: "Maintenance Logs",
+        accountRequestsSection: "Access Requests",
+        userManagementSection: "Active Accounts"
       };
 
       function isMobileView() {
