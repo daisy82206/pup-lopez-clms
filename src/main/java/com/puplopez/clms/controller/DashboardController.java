@@ -261,6 +261,7 @@ public class DashboardController {
         logRepo.save(log);
 
         redirectAttributes.addFlashAttribute("success", "Updated Report #" + reportId + " to '" + newStatus + "' and recorded maintenance log.");
+        redirectAttributes.addFlashAttribute("openSection", "overviewSection");
         return "redirect:/dashboard";
     }
 
